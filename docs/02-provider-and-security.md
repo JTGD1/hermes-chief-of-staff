@@ -4,6 +4,8 @@ By the end of this document the agent talks to a model provider through a spendi
 
 **👤 YOU own both parts** — the account, the key, the privacy toggles and every secret are yours to handle by hand. **🤖 DELEGATE** only the non-secret config, and verify the gate yourself.
 
+**Prompts for this document:** [1 — identity & approval gate](../prompts/01-identity-and-approval.md), then [6 — standing quality rules](../prompts/06-quality-rules.md). Both write into the same always-loaded identity file, so run them together and read the resulting file yourself before going further. Everything downstream assumes what these two put there.
+
 ---
 
 ## Part D — Model provider (OpenRouter)

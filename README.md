@@ -54,6 +54,29 @@ You need a terminal-based coding agent to drive this. That is a genuine prerequi
 
 **Run it one gate at a time.** Have the agent stop and show you before each consequential action. An agent that builds three things and reports success has handed you three unverified claims.
 
+### How `docs/` and `prompts/` fit together
+
+**The documents are the spine. You read them in order.** Each one explains a decision, then tells you what to hand off. Where a document says **🤖 DELEGATE**, that is the moment you paste its prompt.
+
+**The prompts are attachments, not a separate track.** Nothing in [`prompts/`](prompts/) is meant to be run as its own sequence — each belongs to a document, and run out of order most of them configure something that isn't there yet. Their numbering is their own; it does not line up with the document numbers, so use this table rather than matching digits:
+
+| Read this document | Paste this prompt |
+|---|---|
+| [01 — Foundation](docs/01-foundation.md) | two short prompts inline in the document |
+| [02 — Provider and security](docs/02-provider-and-security.md) | [1 — identity & approval](prompts/01-identity-and-approval.md), then [6 — quality rules](prompts/06-quality-rules.md) |
+| [03 — Messaging and always-on](docs/03-messaging-and-service.md) | [4 — daily briefing](prompts/04-daily-briefing.md) |
+| [04 — Interaction conventions](docs/04-interaction.md) | inline |
+| [05 — Google Workspace](docs/05-google-workspace.md) | [5 — email security](prompts/05-email-security.md) |
+| [06 — Memory](docs/06-memory.md) | [2 — memory & decision journal](prompts/02-memory-and-decision-journal.md) |
+| [07 — Cost](docs/07-cost.md) | [3 — cost & session controls](prompts/03-cost-and-session-controls.md) |
+| [08 — Automation](docs/08-automation.md) | explains the pattern behind prompt 4 — nothing new to paste |
+| [09 — Resilience](docs/09-resilience.md) | [7 — health & backup](prompts/07-resilience.md), then [8 — resource hygiene](prompts/08-resource-hygiene.md) |
+| [10](docs/10-testing.md) · [12](docs/12-untrusted-input.md) · [14](docs/14-upstream-drift.md) · [16](docs/16-control-integrity.md) | inline — these need their chapter's argument to be safe to run |
+
+So: prompts 1 and 6 go in early, at document 02. Prompt 4 is run at document 03, and document 08 comes back afterwards to explain the pattern it used. Prompts 7 and 8 are last, deliberately — build the resilience layer once the core is stable.
+
+If you would rather see the prompts as a set, [`prompts/README.md`](prompts/README.md) lists all eight with what each configures.
+
 ---
 
 ## Architecture

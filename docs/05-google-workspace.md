@@ -4,6 +4,8 @@ By the end of this document the agent can read your calendar and mail and draft 
 
 **👤 YOU** for the Cloud Console setup and the browser consent (clicks only you can make) · **🤖 DELEGATE** the scope *verification*.
 
+**Prompt for this document:** [5 — email security](../prompts/05-email-security.md). Run it **after** OAuth is working and **before** you let any automation read live mail — it is what makes inbound mail untrusted input rather than instructions.
+
 ---
 
 ## Part H — Google Workspace (calendar + email)
