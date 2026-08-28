@@ -1,8 +1,8 @@
 # Personal AI Chief-of-Staff — a field guide
 
-**An incident-derived field guide to turning [Nous Research's Hermes Agent](https://github.com/NousResearch/hermes-agent) into a persistent, self-hosted personal chief of staff.**
+**A field guide to turning [Nous Research's Hermes Agent](https://github.com/NousResearch/hermes-agent) into a persistent, self-hosted personal chief of staff, written for non-technical people.**
 
-The official quickstart gets an agent running. This covers the harder part: approval boundaries, memory that accumulates rather than resets, cost control, monitoring that notices its own death, backups that prove themselves, untrusted input, self-modification, and stopping controls from silently drifting into decoration.
+The official quickstart gets an agent running, as long as you have some level of technical know-how. This covers the earlier bits - like what you need before you get started - and the harder part: approval boundaries, memory that accumulates rather than resets, cost control, monitoring that notices its own death, backups that prove themselves, untrusted input, self-modification, and stopping controls from silently drifting into decoration.
 
 It is a **pattern guide and set of worked examples** — not a turnkey installer, not maintained software, not an independently audited security system. The implementation is Hermes-specific. Most of the operating principles are not.
 
@@ -40,11 +40,11 @@ Fair question, and it got harder to answer through 2026. You can do a great deal
 
 ### What that adds up to
 
-Over breakfast, my wife and I worked out that it was our seventh wedding anniversary. Neither of us had remembered. Wool, apparently, is the seventh-year gift.
+Over breakfast recently, my wife and I worked out that it was our seventh wedding anniversary. Neither of us had remembered. Wool, apparently, is the seventh-year gift.
 
-Then I left, on a bike, one hand on the bars. Somewhere on the ride I dictated a single message from my watch: find a stylish cashmere or merino sweater, use what you already know about her taste, in her size, and have a look at the team-colours line from that sports-merchandise brand — she keeps borrowing mine. Check what is genuinely in stock and what it costs. Email me the options.
+Then I left, on a bike, to work. Somewhere on the ride on 6th Avenue I dictated a single message from my watch: find a stylish cashmere or merino sweater, use what you already know about her taste, in her size, and have a look at the team-colours line from that sports-merchandise brand — she keeps borrowing mine. Check what is genuinely in stock and what it costs. Email me the options.
 
-By the time I sat down at my desk, a ranked shortlist was in my inbox. Real products, live prices, sizes actually available, direct links. Five minutes later a decent surprise was on its way.
+By the time I sat down at my desk, a ranked shortlist was in my inbox. Real products, live prices, sizes actually available, direct links. Five minutes later a face-saving surprise was on its way.
 
 Not world-changing. But exactly the kind of small, meaningful thing that quietly stops happening when family life is full.
 
@@ -148,7 +148,7 @@ If you find something in here that is wrong or overclaimed, [open an issue](http
 
 Three things about that surprised me, and they are more useful than the totals:
 
-- **I guessed low** — by about a factor of five. Read your provider's usage export in week one, not month two.
+- **I guessed low** — by about a factor of three. Read your provider's usage export in week one, not month two.
 - **Conversation is the bulk, not the automations.** Interactive use cost roughly twice everything scheduled put together.
 - **Two jobs polling too fast were two thirds of all scheduled spend.** A dish reminder on a fifteen-minute poll against something that changes fortnightly; a memo writer on a five-minute poll against something that changes every couple of days. Both worked perfectly the whole time — nobody audits the schedule of a job that works. For every scheduled job, write down how often the thing it watches *actually* changes and compare. That is the whole of [cost governance](docs/07-cost.md), and it found more money in an afternoon than model tiering ever did.
 
