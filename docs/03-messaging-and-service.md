@@ -1,0 +1,77 @@
+# Messaging bridge & always-on service
+
+By the end of this document you can text the agent from your phone and get a reply, the gateway comes back on its own after a reboot or a crash, and a morning briefing lands on a schedule you set.
+
+**👤 YOU — almost entirely hands-on for Part F** (Apple ID sign-in, GUI permission grants, typing a password by hand) · **🤖 DELEGATE Part G** and review the result.
+
+---
+
+## Part F — iMessage via BlueBubbles
+
+**👤 YOU.** Apple ID sign-in, GUI permission grants, and typing the BlueBubbles password by hand — an agent can't do these, and must never handle the password. This is the fiddliest part; the gotchas below are where people get stuck.
+
+1. **Create a dedicated agent Apple ID** (using your spare email). Sign into **Messages** on the Mac with it — NOT your personal Apple ID. You and the agent will each text this one contact.
+2. **Install** [**BlueBubbles**](https://bluebubbles.app) **Server** on the Mac; grant it Full Disk Access + Accessibility.
+3. **Default path: do not enable the Private API.** Run the bridge on its standard send path and accept the reduced feature set. BlueBubbles exposes extra capability through a "Private API" that works by injecting code into Messages, and enabling it requires turning off two machine-wide macOS protections — see the advanced section below before you even consider it. **Stand the bridge up without it first.** For a text-in / text-out chief-of-staff this is usually enough, and you keep your security posture intact. If send reliability turns out to be genuinely unacceptable for your use after you've tested the round-trip (step 7), that is the point at which you make an informed decision — not before.
+4. **Connect Hermes to BlueBubbles** (`hermes gateway setup` → BlueBubbles → server URL + password). **Type the password by hand.** Copying from a styled source — a document, a web page, a rich-text field — can substitute smart quotes or other look-alike characters, and the resulting failure looks like a wrong password rather than a mangled one.
+5. **THE WEBHOOK GOTCHA:** if inbound messages are detected but the round-trip is silent, (a) manually register the webhook in BlueBubbles, and (b) use `127.0.0.1`, **not** `localhost`, in the webhook URL — an IPv6/IPv4 mismatch (`::1` vs `127.0.0.1`) silently refuses the connection. **This exact failure can also come back later** if the gateway restarts without re-registering the webhook: inbound goes silently dead while outbound still works, so you *think* it's fine. Put an inbound round-trip check in the health monitor ([resilience](09-resilience.md)) so a one-way outage can't rot for days.
+6. **Allowlist your own number** so only you can talk to the agent. This is a gateway-side check, not a BlueBubbles setting: the gateway compares the inbound sender against a list you configure and drops anything else. Verify it by texting the agent's number from a second phone and confirming **nothing happens** — no reply, no error, no log entry that suggests it considered answering. An allowlist you have only read is not an allowlist.
+7. **Test the round-trip:** text the agent Apple ID from your phone; confirm a reply. Set that thread as the agent's "home channel" for briefings.
+
+### Advanced, opt-in only — enabling the Private API by disabling SIP
+
+> ### ⚠️ STOP. Read this before you type anything in Recovery.
+>
+> Enabling BlueBubbles' Private API on modern macOS requires you to disable **System Integrity Protection (SIP)** *and* **Library Validation**. Understand exactly what that costs:
+>
+> - **SIP is what stops system files, directories and processes being modified — even by root.** Disable it and root is genuinely root again, the way it was before Apple locked it down.
+> - **Library Validation is what stops unsigned third-party code being injected into signed applications.** Disabling it is the whole mechanism the Private API relies on — and it does not distinguish between BlueBubbles' injection and anyone else's.
+> - **Both settings are machine-wide. There is no way to scope them to one app.** Every application on that Mac loses the protection, not just the messaging bridge. Anything that gets a foothold on the box — a compromised dependency, a malicious download, an unrelated app — is operating on a machine with its two strongest structural defences turned off.
+> - **It persists until you turn it back on** in Recovery. A reboot does not restore it.
+> - This is the same box that holds your authenticated Google sessions, your agent's memory, and possibly your financial documents. Weigh it accordingly.
+>
+> **Do not do this on a machine that is shared, that does other work, or that holds anything you wouldn't hand to whoever compromises it next.** If you proceed, treat the Mac as single-purpose and disposable: FileVault ON, agent stays least-privilege, and **reverse BOTH protections the day you repurpose the box** — re-enable SIP from Recovery with `csrutil enable`, *and* re-enable Library Validation from an admin shell with `sudo defaults delete /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation` (this one needs no Recovery, and re-enabling SIP alone leaves code-injection protection off permanently).
+
+> **Also understand the blast radius honestly:** `csrutil disable` turns off considerably more than the two things named above — kernel-extension restrictions, filesystem protections on system paths, and on Apple Silicon it moves the machine off Apple's supported security posture entirely. This is not a supported configuration, and most people building an agent should never do it.
+
+If you have read the above and accept it, both are required — SIP alone is *not* enough on recent macOS, which is what trips up almost everyone:
+
+- **SIP disabled**, via Recovery:
+
+  ```bash
+  csrutil disable
+  ```
+
+- **AND Library Validation disabled:**
+
+  ```bash
+  sudo defaults write /Library/Preferences/com.apple.security.libraryvalidation.plist DisableLibraryValidation -bool true
+  ```
+
+After enabling, tick "Messages Private API," **quit Messages** so BlueBubbles can relaunch it with the injection, and refresh until Private API status reads **Connected: Yes**.
+
+### The Apple ID snags nobody warns you about
+
+The fiddliest part of the whole build, and none of it is documented well.
+
+- **The agent's Apple ID needs its own phone number for two-factor.** A fresh Apple ID will demand a trusted phone number, and using your own means your phone gets the agent's verification codes forever. A cheap prepaid SIM or a second number you control is worth the fifteen minutes.
+- **iMessage activation can take hours, and fails silently.** A brand-new Apple ID often sits in "waiting for activation" with no error. It usually resolves by itself; if it does not, signing out of iMessage and back in, or toggling it off and on in *Settings → Messages*, is the standard fix. Do not start debugging the bridge until iMessage is confirmed active on that account.
+- **Apple sometimes locks a new Apple ID** created on a fresh machine with no purchase history, especially if you create it and immediately drive it programmatically. If that happens, unlock it through Apple's account recovery on a normal device and let it sit for a day before wiring it up.
+- **Do not use your personal Apple ID.** Beyond the obvious, the bridge needs Full Disk Access to the Messages database — which for your own account means every conversation you have ever had.
+
+---
+
+## Part G — Always-on service & the morning briefing
+
+**🤖 DELEGATE** — mechanical config; hand it to your agent and review the result. The briefing job uses the ready-made [briefing prompt](../prompts/04-daily-briefing.md) (it builds the pipeline deterministically and reports BUILT-vs-LIVE honestly). Ask your agent to show you the installed launchd job and confirm the gateway restarts after you kill it once.
+
+1. **Install the gateway as a launchd service** so it auto-starts on login and auto-restarts on crash — this is what makes it survive reboots. Note that launchd restarts a process that *crashes*, but not one that *hangs* — a hung-but-alive gateway needs a separate watchdog ([resilience](09-resilience.md)).
+2. **Build a morning briefing** as a scheduled job (cron) that reads your calendar + email and texts you a summary at a fixed time. Run it on a **cheap model** (it's summarisation — see [cost governance](07-cost.md)). Confirm it **actually fires on its own schedule** at least once — a manual test-fire doesn't count (see "BUILT vs LIVE" in [lessons](../LESSONS.md)).
+3. **Have your first conversation, in both directions.** This is the moment the thing becomes real, and it is easy to skip past.
+
+   - **By text:** message the agent's number from your phone. You should get a reply. This is the path you will use ninety percent of the time.
+   - **In a terminal:** SSH in as the agent user and start an interactive session (your harness will have a command for this — the one you ran `doctor` with). This is where you paste the [prompts](../prompts/README.md), because they are long and multi-paragraph, and where you do configuration work.
+
+   **Where the prompts go:** all eight go into a terminal session, not iMessage — one at a time, reviewing the result before the next. Prompt 01 sets the agent's identity and the approval gate. If you already applied the approval-gate settings in [provider and security](02-provider-and-security.md), prompt 01 will overlap with them: that is intended and harmless. The settings are the enforcement; prompt 01 is the agent understanding *why* the enforcement exists, which is what makes it behave well at the edges the settings do not cover.
+
+4. **Make long interactive sessions survivable:** if you run the agent in a terminal over SSH, wrap it in **tmux** so closing your laptop just *detaches* instead of killing the task. (Alternatively: give long tasks over iMessage — the gateway isn't tied to your laptop at all.) A long-lived tmux session is convenient but it also accumulates resources — see [resource hygiene](09-resilience.md) on recycling it.

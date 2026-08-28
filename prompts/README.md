@@ -1,0 +1,26 @@
+# Customization prompts
+
+Eight paste-ready prompts covering the core build. Paste them to your agent **in order, one at a time, reviewing each result** before moving on.
+
+**These are not all the prompts in the guide.** Four more are embedded inline in the documents they belong to, because they only make sense alongside the reasoning around them: [testing](../docs/10-testing.md), [untrusted input](../docs/12-untrusted-input.md), [upstream drift](../docs/14-upstream-drift.md) and [control integrity](../docs/16-control-integrity.md). The rule: a prompt lives here if it is part of the core build, and inline if it needs its chapter's argument to be safe to run.
+
+**🤖 DELEGATE** — every one of these is work the agent does to itself. You review.
+
+---
+
+| # | Prompt | What it configures | Build on |
+| --- | --- | --- | --- |
+| 1 | [Identity, approval gate & writing discipline](01-identity-and-approval.md) | Standing operating rules in SOUL: voice, the approval gate, untrusted-content handling | [security](../docs/02-provider-and-security.md) |
+| 2 | [Memory & decision journal](02-memory-and-decision-journal.md) | The four-store architecture, the vault, proactive-retrieval triggers | [memory](../docs/06-memory.md) |
+| 3 | [Cost tiering & session controls](03-cost-and-session-controls.md) | Three-gate model choice, context compression, session resets | [cost](../docs/07-cost.md) |
+| 4 | [Daily briefing](04-daily-briefing.md) | Your first automation, as a three-stage pipeline with a no-LLM fetch | [automation](../docs/08-automation.md) |
+| 5 | [Email security](05-email-security.md) | Trusted senders, DKIM/DMARC verification, no-delete, no self-modification from mail | [Google Workspace](../docs/05-google-workspace.md) |
+| 6 | [Standing quality rules](06-quality-rules.md) | Verify-don't-assert, BUILT vs HAS-RUN, secret handling, raw-byte scanning | [lessons](../LESSONS.md) |
+| 7 | [Resilience: health monitor + backup](07-resilience.md) | The RED-only monitor, dead-man's-switch, verified off-machine backup | [resilience](../docs/09-resilience.md) |
+| 8 | [Resource hygiene](08-resource-hygiene.md) | FD limits on both launch paths, leak watchdog, guarded session recycling | [resilience](../docs/09-resilience.md) |
+
+Prompts 1–6 are for a core agent. Prompts 7–8 are the resilience layer — build them **after** the core is stable, and expect them to be the ones you most wish you'd built before you needed them.
+
+Adjust each to your own voice and needs. Placeholders in `[BRACKETS]` are yours to fill in.
+
+*Before you share your own version of any of this with anyone, scan the raw bytes for anything personal that a display layer might be hiding.*
