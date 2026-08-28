@@ -42,6 +42,10 @@ UNDEFINED BY DESIGN
   DO_NOT_RECORD_PATTERNS  your policy patterns
   commit_to_target()      the only write path to the real files
   surface_held_count()    routes into your health digest
+
+⚠️ ILLUSTRATIVE, NOT DROP-IN. This carries the non-obvious decisions and
+deliberately leaves environment-specific bodies unimplemented. It has not been
+run in your environment and is not a maintained package.
 """
 
 import json

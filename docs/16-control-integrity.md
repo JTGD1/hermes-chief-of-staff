@@ -82,7 +82,25 @@ Two things to get right if you build it:
 
 ---
 
-## 4. Two traps worth knowing
+## 4. Worked example: a control asserted one layer too high
+
+This one is mine, found by audit rather than design, and it is the most useful mistake in this guide because everything about it looked correct.
+
+The registry recorded per-job tool scoping as the control restricting what automated jobs can reach. True, verifiable against live config, and enforced. Then a separate question — *which sites hold a live authenticated session that could transact?* — turned up five, two of them entirely dormant. Fine so far.
+
+The problem was the next question. **Which of those sessions does per-job tool scoping protect?** None of them. Every browser-touching automation runs as a direct scripted control of the browser — a Playwright/CDP script, no agent in the loop — and therefore no toolset is consulted at any point. The control was real, enforced, correctly recorded, and **not in the path**.
+
+Three things generalise:
+
+- **Ask which layer the risk actually crosses.** The risk crossed the browser's navigation layer. The control sat at the agent's tool layer. Both are real; only one is on the route.
+- **A path with no agent in it has no agent-level controls.** Anything that bypasses the model to act directly — a script, a webhook, a scheduled shell job — bypasses everything you enforce at the model's boundary along with it. These paths are easy to forget precisely because they are the reliable ones.
+- **Enumerating the assets found it; enumerating the controls never would have.** Listing what could be reached, and only then asking what stops each one, is the direction that surfaces this. The reverse direction — listing controls and confirming they work — confirms a true fact about an irrelevant control.
+
+The fix is an allowlist at the navigation layer, and closing the two dormant sessions costs nothing. But the finding worth keeping is the shape: **"we have per-job scoping" was a true sentence that answered a question nobody had asked.**
+
+---
+
+## 5. Two traps worth knowing
 
 **An empty list is falsy.** If configuration expresses "this job may use these tools" as a list, then `if tools:` treats an explicitly empty list identically to an unset value — and unset usually means *the full default*. So the one job you most carefully restricted silently receives everything.
 

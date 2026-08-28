@@ -84,6 +84,10 @@ function. That is the code below.
 UNDEFINED BY DESIGN
 -------------------
 `_resolve_target_from_config` is environment-specific and is yours to supply.
+
+⚠️ ILLUSTRATIVE, NOT DROP-IN. This carries the non-obvious decisions and
+deliberately leaves environment-specific bodies unimplemented. It has not been
+run in your environment and is not a maintained package.
 """
 
 
@@ -97,11 +101,18 @@ def apply_nofile_soft_limit(config=None) -> bool:
     except ImportError:
         return False  # non-POSIX platform
 
-    target = _resolve_target_from_config(config)  # e.g. 4096, from a config knob
-    if target is None:
-        return False  # explicit opt-out (target set to 0/false/null)
-
     try:
+        # INSIDE the guard, deliberately. This reads config — a file that can
+        # be missing, malformed, or on a path that raises. The docstring above
+        # promises this function never raises, and a call sitting outside the
+        # try quietly breaks that promise: a bad config file would abort
+        # startup, which is precisely the failure mode "fail open" exists to
+        # prevent. Any line that can raise belongs under the guard, including
+        # the ones that look like plain lookups.
+        target = _resolve_target_from_config(config)  # e.g. 4096, from a config knob
+        if target is None:
+            return False  # explicit opt-out (target set to 0/false/null)
+
         soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
         if soft == resource.RLIM_INFINITY or soft >= target:
             return False  # already fine — don't lower anything

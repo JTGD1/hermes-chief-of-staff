@@ -7,6 +7,10 @@ Covers M3 (resource hygiene) — see ../docs/09-resilience.md
 
 UNDEFINED BY DESIGN: `TRACKED_SESSIONS` — an iterable of
 (session_name, relaunch_cmd, state_path) tuples — is yours to supply.
+
+⚠️ ILLUSTRATIVE, NOT DROP-IN. This carries the non-obvious decisions and
+deliberately leaves environment-specific bodies unimplemented. It has not been
+run in your environment and is not a maintained package.
 """
 
 import subprocess, time
@@ -39,7 +43,18 @@ def minutes_since_last_activity(state_path: Path) -> float | None:
 def recycle_session(session_name, relaunch_cmd) -> tuple[bool, str]:
     """Kill -> relaunch -> VERIFY. The multiplexer accepting the launch is NOT
     proof of success — a relaunch that immediately crashes still returns 0.
-    Poll for a genuinely new, alive PID before declaring success."""
+    Poll for a genuinely NEW, alive PID before declaring success.
+
+    "New" is load-bearing and needs the old pid to compare against. Without it
+    the verification is satisfiable by the thing it exists to detect: if
+    kill-session silently fails, the ORIGINAL session is still there, its pid
+    is still alive, `ps` confirms it, and the function reports a successful
+    recycle of a session that was never recycled. The stale process keeps
+    leaking, the log says it was fixed, and nothing looks wrong for weeks.
+    """
+    before = session_info(session_name)
+    old_pid = before[0] if before else None
+
     subprocess.run(["<multiplexer>", "kill-session", "-t", session_name], capture_output=True)
     time.sleep(1)
 
@@ -55,14 +70,21 @@ def recycle_session(session_name, relaunch_cmd) -> tuple[bool, str]:
         info = session_info(session_name)
         if info is not None:
             pid, _, _ = info
+            if old_pid is not None and pid == old_pid:
+                # Same process. The kill did not take. Keep waiting rather
+                # than reporting a recycle that did not happen.
+                time.sleep(2)
+                continue
             # Confirm alive at the OS level, not just that the multiplexer
             # still has a pane record pointing at a dead pid.
             alive = subprocess.run(["ps", "-p", str(pid)], capture_output=True, text=True)
             if alive.returncode == 0 and str(pid) in alive.stdout:
-                return True, f"relaunched, new pid={pid}"
+                return True, f"relaunched, new pid={pid} (was {old_pid})"
         time.sleep(2)
 
-    return False, f"no live pane confirmed within {RELAUNCH_TIMEOUT_S}s — may be down"
+    return False, (f"no live pane with a NEW pid confirmed within "
+                   f"{RELAUNCH_TIMEOUT_S}s (old pid {old_pid}) — may be down, "
+                   f"or the kill never took")
 
 
 def main() -> int:

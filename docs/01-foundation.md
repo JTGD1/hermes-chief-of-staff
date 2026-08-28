@@ -53,19 +53,26 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 4. **Energy settings:** never sleep, restart automatically after a power failure, and (on Apple Silicon) disable "hard disk sleep." A chief-of-staff that naps is useless.
 5. **Disk encryption (FileVault) — an unavoidable trade-off, and the guide will not pretend otherwise.**
 
-   **macOS disables automatic login when FileVault is on.** The two cannot coexist. After a power cut the machine sits at the pre-boot unlock screen: no SSH, no launchd, no agent, no health monitor — until somebody physically types the password. On a headless box in a cupboard, that is an outage of indefinite length, and the monitoring that would tell you is behind the same locked screen.
+   **macOS disables automatic login when FileVault is on.** That much has always been true and still is. After a power cut the machine boots to the pre-boot unlock screen and stays there until the volume is unlocked - no launchd, no agent, no health monitor.
+
+   **What changed: you may not need to be in the room.** On **Apple silicon running macOS 26 (Tahoe) or later**, with **Remote Login enabled beforehand**, you can SSH to the machine at the pre-boot screen and unlock it with a local account password. macOS briefly drops the connection while it mounts the data volume, then comes back with the system fully up. That materially weakens the old argument for leaving FileVault off. See Apple's `apple_ssh_and_filevault(7)` man page.
+
+   Before relying on it, understand the constraint that actually bites: **the pre-boot environment is not your running macOS.** Your VPN, your mesh network, your login items are all on the volume that is still locked, so none of them are running. If the only way you normally reach the box is an overlay network like Tailscale, that path does **not** exist at the unlock screen. You need a plain network address: the same LAN, a subnet router on a different device, or a port forward you are comfortable exposing. Apple does not document which interfaces come up pre-boot, so **test it once, deliberately** - reboot on purpose and unlock remotely - before you treat it as your recovery plan. An untested recovery path is not a recovery path.
 
    So choose deliberately:
 
    | | FileVault ON | FileVault OFF |
    |---|---|---|
    | Data at rest if the machine is stolen | Protected | Readable by anyone with the disk |
-   | Recovery after unplanned power loss | **Manual, in person** | Automatic |
    | Auto-login | Unavailable | Available |
+   | Recovery after unplanned power loss | **Remote unlock** on Apple silicon + macOS 26 + Remote Login, *if* you can reach it without a VPN. Otherwise in person | Automatic |
+   | Planned reboot | `fdesetup authrestart` returns unattended | Automatic |
 
-   **If the machine lives somewhere physically secure and you value uptime**, FileVault OFF plus auto-login is a defensible choice — but it means the disk is readable by anyone who takes it, including the conversation store, credentials and any records you have pulled down.
+   **If the machine lives somewhere physically secure and you value uptime above all**, FileVault OFF plus auto-login is still defensible - but be honest about what the disk holds: the conversation store, saved credentials, authenticated sessions, and every record the agent has pulled down. Whoever takes the box gets all of it, plus a working identity that can act as your agent.
 
-   **If it holds anything you would not hand to whoever takes the box** — medical records, financial documents, authenticated sessions — FileVault ON, and accept that a power cut needs you in the room. Mitigate what you can: a UPS removes most unplanned reboots, and `fdesetup authrestart` lets a *planned* reboot come back unattended. Neither helps with a genuine power failure.
+   **If it holds anything you would not hand to whoever takes the box**, turn FileVault on. On a supported configuration with remote unlock tested, the cost is now small. On an older machine, or one you can only reach over a VPN, the cost is a genuine outage of indefinite length - pair it with a UPS, which removes most unplanned reboots in the first place.
+
+   One more thing worth settling here: **encrypting your backups while the source volume is plaintext protects very little.** If you are buying an encrypted backup drive, make this decision first, or you are locking the copy and leaving the original open.
 
    This decision recurs in [Google Workspace](05-google-workspace.md) and on the advanced path in [messaging](03-messaging-and-service.md), both of which push toward ON. Make it here, once, knowingly.
 
@@ -114,9 +121,11 @@ Then switch to the Standard agent account for everything below. The rule of thum
 
 ## What "Hermes" means in this guide
 
-**Hermes is a placeholder, not a product endorsement.** It stands for *an agent harness of this class* — the worked example this guide was written against. Commands like `hermes doctor` are illustrative; yours will be spelled differently.
+**Hermes here means [Hermes Agent, by Nous Research](https://github.com/NousResearch/hermes-agent).** That is the harness this guide was written against and the one every command in it was run on. It is not a placeholder and not a stand-in — earlier drafts of this guide said it was, which was an unhelpful dodge.
 
-What matters is the **capability set**, because everything after this point assumes it. Before you commit to a harness, check it has:
+What Hermes gives you: the agent harness itself, the messaging gateway, the skills system, the job scheduler, memory primitives, and a shell/file tool surface. What this guide adds is everything above that line — the operating architecture, the controls, the automations, the monitoring, and the lessons from running it.
+
+**Most of the operating principles generalise; the commands do not.** If you are on a different harness, the [lessons](../LESSONS.md) and the reasoning in each document transfer directly, and `hermes …` invocations will need translating. Before you commit to any harness, check it has this capability set, because everything after this point assumes it:
 
 - **An always-loaded identity file** the agent reads every turn and cannot rewrite — this is where the approval gate and your standing rules live. Without it, [self-modification](11-self-modification.md) has nowhere safe to put a constraint.
 - **A scheduler** that runs jobs on a cron-like schedule, with per-job configuration.

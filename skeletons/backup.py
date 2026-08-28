@@ -8,9 +8,13 @@ Covers M2 (backup) — see ../docs/09-resilience.md
 Exit codes: 0 success/no-op · 1 secret hard-gate hit · 2 config error ·
             3 local commit safe but remote sync unconfirmed
 
-UNDEFINED BY DESIGN: `SECRET_PATTERNS` (a {name: compiled_regex} mapping) is
-yours to supply — and see the recurring trap in the notes at the bottom before
-you write it.
+UNDEFINED BY DESIGN: `SECRET_PATTERNS` (a {name: compiled BYTES regex} mapping
+— rb"..." patterns, because the scan runs over raw bytes) is yours to supply —
+and see the recurring trap in the notes at the bottom before you write it.
+
+⚠️ ILLUSTRATIVE, NOT DROP-IN. This carries the non-obvious decisions and
+deliberately leaves environment-specific bodies unimplemented. It has not been
+run in your environment and is not a maintained package.
 """
 
 import subprocess, sys
@@ -34,19 +38,54 @@ def check_remote() -> int | None:
     return None
 
 
-def staged_files() -> list[str]:
-    """Dry-run listing — what .gitignore actually lets through, so the ignore
-    file and the scanner are two independent layers, not one re-checking the other."""
-    r = run_git("add", "-A", "-n")
-    return [l.split("'", 1)[1].rsplit("'", 1)[0] for l in r.stdout.splitlines() if "'" in l]
+def changed_files() -> list[tuple[str, str]]:
+    """[(status, path)] of everything git would include — what .gitignore
+    actually lets through, so the ignore file and the scanner stay two
+    independent layers rather than one re-checking the other.
+
+    Use the MACHINE format. `git add -A -n` prints human prose ("add 'x'",
+    "remove 'x'") that is localisable and quotes unpredictably; parsing it is
+    a guess about output intended for a person. `--porcelain -z` is a
+    stability contract: NUL-separated records, no quoting, no localisation.
+    """
+    r = run_git("status", "--porcelain=v1", "-z", "--untracked-files=all")
+    tokens = [t for t in r.stdout.split("\0") if t]
+    out, i = [], 0
+    while i < len(tokens):
+        tok = tokens[i]
+        status, path = tok[:2], tok[3:]
+        if status[0] in ("R", "C"):
+            i += 1  # rename/copy emits a second record: the ORIGINAL path
+        out.append((status, path))
+        i += 1
+    return out
 
 
-def scan_for_secrets(paths: list[str]) -> dict[str, list[str]]:
+def scan_for_secrets(entries: list[tuple[str, str]]) -> dict[str, list[str]]:
     """{path: [pattern_names]} — non-empty means REFUSE. Key by filename, not a
-    flat 'file: hit' list (which lets a consumer misattribute hits downstream)."""
+    flat 'file: hit' list (which lets a consumer misattribute hits downstream).
+
+    SCAN BYTES, NOT DECODED TEXT. `read_text(errors="ignore")` silently drops
+    every byte that is not valid UTF-8, so a key inside a binary, a UTF-16
+    file, or anything with an odd encoding can vanish between reading and
+    matching — the scanner returns clean and the secret ships. Read bytes and
+    write SECRET_PATTERNS as byte regexes (rb"..."), so what you match is what
+    git will actually commit.
+    """
     hits = {}
-    for rel in paths:
-        content = (REPO / rel).read_text(errors="ignore")
+    for status, rel in entries:
+        if "D" in status:
+            continue  # deleted — there is no file to open, and nothing to leak
+        p = REPO / rel
+        if not p.is_file() or p.is_symlink():
+            continue  # directories, submodule gitlinks, dangling links
+        try:
+            content = p.read_bytes()
+        except OSError as e:
+            # Unreadable file on the commit path is a REFUSAL, not a skip. A
+            # scanner that silently passes what it could not read is not a gate.
+            hits[rel] = [f"UNREADABLE: {type(e).__name__}"]
+            continue
         matched = [name for name, pat in SECRET_PATTERNS.items() if pat.search(content)]
         if matched:
             hits[rel] = matched
@@ -58,7 +97,7 @@ def main() -> int:
         print("ALERT: remote missing or drifted — refusing to sync.", file=sys.stderr)
         return err
 
-    candidates = staged_files()
+    candidates = changed_files()
     if candidates:
         secret_hits = scan_for_secrets(candidates)
         if secret_hits:
@@ -124,6 +163,13 @@ if __name__ == "__main__":
 #   secret-shaped pattern into a comment or docstring in this codebase, the
 #   scanner triggers on itself; fix it in the source text, don't broaden the
 #   scanner's exceptions.
+# - HOME-ROLLED PATTERNS ARE THE WEAK LINK. A hand-written regex set catches
+#   the shapes you thought of and nothing else, and provider key formats change
+#   without telling you. For anything you actually care about, run a maintained
+#   scanner — Gitleaks, git-secrets, trufflehog — as the gate, and keep your own
+#   patterns only for the house-specific shapes a general scanner cannot know
+#   about (an internal token prefix, a particular file that must never be
+#   committed). Two layers, one of them maintained by someone else.
 # - Consider NOT doing the first push automatically: if the remote branch
 #   doesn't exist yet, stop after the local commit and let a human verify the
 #   remote/auth once — then automation takes over every run after.

@@ -1,6 +1,12 @@
 # Reference skeletons
 
-Illustrative, sanitised skeletons for the [resilience layer](../docs/09-resilience.md) — structure and the non-obvious bits, not drop-in production code. Every value in angle brackets is a placeholder you fill in.
+> ## ⚠️ ILLUSTRATIVE — NOT DROP-IN CODE
+>
+> These files are **not a library, not a package, and not tested in your environment.** They carry the structure and the non-obvious decisions, and deliberately leave load-bearing bodies unimplemented. Every value in angle brackets is a placeholder. Functions marked `UNDEFINED BY DESIGN` are yours to write.
+>
+> Copying one of these into a cron job and enabling it would be a mistake. Read it, understand why each guard is there, then build the equivalent for your own system and test it.
+
+Illustrative, sanitised skeletons for the [resilience layer](../docs/09-resilience.md).
 
 **🤖 DELEGATE** — hand these to your agent as the starting shape, then review what it produced against the notes in each file.
 
