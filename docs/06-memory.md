@@ -81,7 +81,7 @@ Two follow-ons worth checking rather than assuming. Whether tool-call payloads s
 
 ---
 
-🤖 **Delegate (C)** — paste to Hermes' own session. [Prompt 02](../prompts/02-memory-and-decision-journal.md) sets up the *stores*; this builds the thing that finds anything in them, and prompt 02 does not cover it.
+🤖 **HERMES** — paste into Hermes' own interactive session. [Prompt 02](../prompts/02-memory-and-decision-journal.md) sets up the *stores*; this builds the thing that finds anything in them, and prompt 02 does not cover it.
 
 ```text
 Build the three-layer retrieval system for the vault. Show me the plan before

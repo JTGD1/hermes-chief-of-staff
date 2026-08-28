@@ -30,9 +30,19 @@ Everything in [`skeletons/`](skeletons/) is illustrative. It carries the decisio
 
 Three real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered. The **morning briefing** — the one that arrives at 06:02 unprompted — is in the [README](README.md#what-it-does), because it is the clearest single answer to what this thing is for.
 
-### The approval gate, holding
+### Knowing what to order, and then not ordering it
 
-I asked it to put together a wine order. It used a real browser, built the cart on the retailer's live site, verified every line against the cart rather than its own notes, then stopped:
+The part worth explaining is not the checkout. It is how it knew what to buy.
+
+I gave it an export of wines I had tried and rated — no notes, just names and scores. It ran a structured conversation off the back of that: did I prefer this one or that one, what did I notice about the ones I rated highest, would I rather have *this* quality or *that* one in a bottle. **At no point did I have to describe anything in wine vocabulary**, which is the reason I had never got anywhere with this before. It built a taste map out of the answers.
+
+Then the instruction was the interesting bit:
+
+> Find outrageous value — wines I am highly likely to enjoy, including ones I have never tried but probably would. Must deliver to New York. Prefer first-time-customer or case discounts.
+
+That is a request I could not have written for a search box, because the useful half of it lives in the profile rather than in the words. What came back was a cart of things I would not have found, at prices I would not have got, several of which I now buy repeatedly. For context on how low the bar was: my previous wine-buying strategy was whatever FreshDirect had.
+
+**Then it stopped.** It used a real browser, built the cart on the retailer's live site, verified every line against the cart rather than its own notes, and would not complete the purchase:
 
 ![An agent message reading: I've built and verified the cart but stopped short of checkout — that needs your payment details and explicit sign-off per standing policy. Cart is live at astorwines.com/shoppingcart.aspx (redacted delivery ZIP already set). Say go and I'll consider it confirmed for you to complete, or let me know if you want any last changes first.](assets/approval-gate-holding.png)
 
@@ -42,7 +52,7 @@ What stopped it was a rule, loaded every turn, naming this exact case:
 
 > "ALWAYS get my explicit approval before: sending money or any payment/transfer; completing a paid booking or purchase; sending email or messages to third parties; deleting files or running destructive shell commands; deleting or permanently altering calendar events, Drive files, Google Docs, or Google Sheets; changing your own security/config."
 
-So a behavioural control held, not a structural one — in a guide that argues repeatedly that structural beats behavioural. The audit then found four more sites with live transact-capable sessions, two of them entirely dormant and since closed, and established that per-job tool scoping isn't in that path at all. The full write-up is in [control integrity §4](docs/16-control-integrity.md).
+So a behavioural control held, not a structural one — in a guide that argues repeatedly that structural beats behavioural. The audit then found four more sites with live transact-capable sessions, two of them entirely dormant and since closed, and established that per-job tool scoping isn't in that path at all. Full write-up in [control integrity §4](docs/16-control-integrity.md).
 
 Note what it did *not* do: it did not claim the order was placed, and it did not summarise the cart from memory.
 
@@ -58,11 +68,19 @@ Note what it did *not* do: it did not claim the order was placed, and it did not
 
 "Two *real* hits" is the part that matters — it queried the booking platforms with the actual date and party size rather than leaving me to discover the places were full. And it volunteered the review source's *negative* drift on the first option instead of selling me what I'd asked for.
 
-### And the register it uses with a three-year-old
+### Bedtime facts, because I ran out
+
+My children ask for a fact every night, and they pick the topic. We did space for three straight months with the older one, which I could just about sustain because I am that sort of nerd. Then the three-year-old asked for facts about **the colour purple**, every night, for a month.
+
+I was empty inside a week.
+
+So there is a job that texts them to me at 19:30 — my phone, which means my watch, which means I can read one off my wrist in a dark room without waking anybody. This is one of them:
 
 > Guess what fruit looks like it fell from outer space? The dragon fruit! Cut it open and inside is bright purple flesh, speckled all over with tiny black seeds - like someone sprinkled it with stars. It grows on a cactus, of all things, climbing up on a curly, twisty vine. Take a bite and it tastes cool and a little sweet, like a strawberry and a kiwi decided to share a secret.
 
-One scheduled job each evening, one message covering every child, each on whatever they are currently obsessed with. It costs almost nothing and it is the feature my family notices.
+The older one gets something different in the same message — rotating, genuinely interesting, pitched for a clever nearly-six-year-old, on whatever she currently cares about. The register is the whole trick, and it is set once in the job's prompt rather than negotiated nightly.
+
+It costs almost nothing to run. It is the feature my family notices, and the only one they would object to losing.
 
 ---
 

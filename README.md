@@ -90,7 +90,11 @@ This arrives by text at 06:02, unprompted, every day. Names of family, household
 > • @WSJmarkets — L3Harris shares dropped on its CEO's abrupt exit, but WSJ calls the dip a buying opportunity given the company's role rebuilding the US missile supply chain *(link)*
 > • @WSJmarkets — Global bond yields are climbing into Fed Chair Warsh's speech today; the 10-year Bund just hit a 15-year high *(link)*
 
-Three things there weren't asked for, and they are the reason this is worth building rather than buying.
+**Every chat app now offers a morning brief. This is not that**, and the difference is not the format — it is that this one knows where I live and what I care about. Local incident reports. Whether my line is running. Whether it will rain on the school run and whether the kids need sunscreen. The two or three things worth reading from a list I curate. Date ideas for my wife, both this week and for gaps in the calendar weeks out. On Fridays, a ranked set of things to do with the children at the weekend, conditioned on the forecast — which is how we ended up at an open-studios weekend and, memorably, a goat-eating contest on the Upper West Side. Only-in-New-York things that were happening a mile away and would otherwise have passed us entirely.
+
+None of that is a smarter model. It is a model that has been told, once, where I live and who lives with me.
+
+Three more things in the message above weren't asked for at all:
 
 **Priority 2 isn't on the calendar.** It is the agent reading three separate entries, noticing the day compresses around the plumber, and saying so at 06:02 rather than at 09:55. Listing a calendar is easy. Noticing what a calendar implies is the job.
 
@@ -204,7 +208,9 @@ Set a **hard spend cap on the API key** before you build anything ([provider set
 
 **Document 09 is the finish line for the core build** — at that point you have something you could reasonably leave running. 10 to 12 are what keep it honest and are the sections most builds skip. 13 to 16 are additive, in any order.
 
-You need a terminal-based coding agent to drive this. That is a genuine prerequisite, not a nicety.
+**All you need beside you is an AI assistant in a chat window** — I used Claude, in Cowork; ChatGPT, Cursor or Claude Code do the same job. It does not have to run commands for you.
+
+That is not a caveat, it is the method. This took several hundred exchanges with an assistant: translating what the machine said back into plain language, choosing between options it offered, diagnosing errors, and checking whether "done" meant done. [Foundation §1](docs/01-foundation.md#1-what-you-need-beside-you-and-how-to-use-it) has the paste-ready template for when you are stuck — give it this guide's URL, say which window you are in, and paste the whole error.
 
 ---
 

@@ -12,45 +12,102 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
 **The worked example** uses a **Mac mini + iMessage (via BlueBubbles) + OpenRouter**. The *roles* generalise: a dedicated always-on box, a messaging bridge, a model provider. If your stack differs, keep the roles and swap the implementation.
 
-**You drive, your agent builds.** This is not a type-every-command manual. You are the pilot, your agent does the mechanical work, and you review at each gate.
+**You drive; an assistant tells you what to type.** This is not a type-every-command manual and it is not an automated installer. You are the pilot. Where the guide gives you a prompt, you paste it into your assistant, read what comes back, and act on it.
 
-*The habit that matters most:* **verify, don't assume** — of your agent as much as of the system. When it says "done," make it *show* you ([lessons](../LESSONS.md)). Run the build one gate at a time rather than turning it loose on the whole guide.
+*The habit that matters most:* **verify, don't assume** — of the assistant as much as of the machine. When something reports "done," make it *show* you ([lessons](../LESSONS.md)). A capable assistant will occasionally be confidently wrong; most of the gotchas in this guide are how you catch that.
 
 ---
 
 ## Conventions — read these once
 
-These apply to every document. They are here rather than repeated everywhere, and they answer most of the questions a first build actually raises.
+Six things, ten minutes. They apply to every document, and the second one will save you an evening.
 
-### 1. Three windows, and every block says which
+### 1. What you need beside you, and how to use it
 
-The build involves three different places you type things, and almost every confusion in a build like this comes from pasting into the wrong one. Where a block is not explicitly labelled, work it out from these — and if you cannot, that is a bug in the guide worth an issue:
+**An AI assistant, in a chat window.** That is the whole prerequisite. It does not need to be a developer tool and it does not need to run commands on your behalf.
 
-| | Where | What it is |
+I built this with **Claude** (in Cowork). ChatGPT, Claude Code, Cursor, Copilot Chat — any capable assistant does the same job. If yours *can* execute commands directly, that is faster and this guide says so where it matters. If it cannot, you lose nothing except some typing.
+
+This guide calls that window **💬 ASSISTANT**.
+
+#### When you get stuck, this is what to do
+
+Not a fallback — **this is the method.** Standing this thing up took me several hundred exchanges with an assistant, and only a minority of them were "what do I type." Most were one of these:
+
+- **Translating.** The harness reports something in dense technical language and I have no idea whether it is a problem. Paste it in and ask what it means.
+- **Choosing.** It offers three options and I cannot tell which is right for my setup. Ask which one it would pick, *and why*, then decide.
+- **Diagnosing.** A command failed and the error names something I have never heard of.
+- **Sanity-checking.** It says it is done. Ask what evidence would prove that, then go and look at the evidence.
+
+**Paste this, filled in, whenever you are stuck:**
+
+```text
+I am following this guide:
+https://github.com/JTGD1/hermes-chief-of-staff
+
+I am at: <document 03, step 5 — registering the webhook>
+I am typing in: <a terminal on the Mac mini, as the agent account, over SSH>
+I ran: <the exact command>
+I got: <paste ALL of the output, including the parts that look irrelevant>
+I expected: <what the guide said would happen>
+
+Explain what this means in plain language, tell me the most likely cause,
+and give me the exact thing to type next. If you need to see something
+else on my machine to be sure, tell me the command to run to get it —
+don't guess.
+```
+
+Four things make the difference between that working and not:
+
+- **Give it the guide's URL.** It can read the page you are on, which means it can see the step you are describing rather than reconstructing it from your summary.
+- **Say which window you are in.** Half of all confusion in this build is a right command in the wrong place, and your assistant cannot see your screen.
+- **Paste all the output.** Not the line you think matters — the whole thing. The useful detail is regularly in the part that looks like noise. Screenshots are fine too.
+- **Push back when it is confident and wrong.** It will happen. Give it the evidence that contradicts it and ask it to check again. Several of the sharpest findings in this repository came from exactly that exchange, and a few of them corrected *me*.
+
+The one structural limit: **your assistant cannot see your machine unless you show it.** Everything above is a way of showing it.
+
+### 2. Six places you will be typing, and how to tell them apart
+
+This is the single biggest source of wasted hours, and three labels were not enough. On a normal setup you will have a laptop, a second machine that runs the agent, two accounts on that second machine, and an agent session inside one of them. Commands that are correct in one are wrong in another, usually silently.
+
+| | Where | How you get there |
 |---|---|---|
-| **(A)** | **Your coding agent** | The terminal-based coding agent you already had *before* Hermes existed. It does the building. Unless a block says otherwise, run it where it can reach the Mac — SSHed in, or installed on the Mac itself under the `agent` account |
-| **(B)** | **A terminal on the Mac, as `agent`** | A plain shell. No agent in it, nothing watching. Where every secret goes |
-| **(C)** | **Hermes' own session** | The agent you are building, once it exists. All eight files in [`prompts/`](../prompts/) go here, and so do the inline prompts from document 10 onward |
+| **💬 ASSISTANT** | A chat window with your AI assistant | Any device, any browser |
+| **💻 LAPTOP** | A terminal on your own laptop | Terminal.app on the Mac you use daily |
+| **🖥️ MINI-agent** | A terminal on the agent machine, as the `agent` account | `ssh <agent-user>@<tailscale-ip>` from 💻 LAPTOP |
+| **🔑 MINI-admin** | A terminal on the agent machine, as the **admin** account | `ssh <admin-user>@<tailscale-ip>`, or `sudo` from 🖥️ MINI-agent if that account has it |
+| **🖱️ MINI-screen** | The agent machine's actual desktop | Screen Sharing: `vnc://<tailscale-ip>` from Finder, or a monitor plugged in |
+| **🤖 HERMES** | Hermes' own interactive session | Started from 🖥️ MINI-agent — see [Part D](#part-d-open-the-hermes-window-and-write-the-command-down) |
 
-Some steps need **the Mac's admin account** rather than `agent` — anything with `sudo`, anything behind a padlock in System Settings, and the Homebrew install. Those say so in the surrounding text.
+**When you are not sure where you are — and you will not be — run this:**
 
-**A fourth place exists and the guide is honest that it is awkward: the Mac's screen.** Two chapters need a GUI on a machine you have made headless — granting the messaging bridge its macOS permissions, and setting up an encrypted backup drive. Turn on *System Settings → General → Sharing → **Screen Sharing*** while you still have a monitor attached, and you can reach it later from your laptop's Finder with `vnc://<tailscale-ip>`. Do that now; it is much harder to arrange after you have returned the borrowed screen.
+```bash
+whoami && hostname
+```
 
-### 2. Anything in brackets is yours to replace
+Two words tell you both things that matter: which account, which machine. Get in the habit now. Almost every "why did that not work" in this build is answered by those two lines, and a command run in the wrong window frequently *succeeds* — it just does nothing useful, somewhere you were not looking.
+
+**One practical trick worth five minutes.** Give each SSH connection its own colour in Terminal's settings (*Terminal → Settings → Profiles*): laptop one colour, `agent` another, admin a third. You will stop confusing them by sight rather than by discipline, which is the only reliable way.
+
+**A note on 🖱️ MINI-screen.** Two chapters need the agent machine's *graphical* desktop — granting the messaging bridge its macOS permissions, and setting up an encrypted backup drive — on a machine you are about to run headless. Turn Screen Sharing on while a monitor is still attached ([Part B](#part-b-remote-access-so-you-can-run-it-headless)) and you can reach it from your laptop later. It is much harder to arrange afterwards.
+
+---
+
+### 3. Anything in brackets is yours to replace
 
 `<angle brackets>` and `[SQUARE BRACKETS]` both mean *substitute your own value, brackets included*. **If you are about to run a command that still contains a `<` or a `[`, you have missed one.** Some of these fail loudly; `git remote add` will accept a placeholder silently and confuse you two commands later.
 
-### 3. Pasting into a terminal is fine. Pasting into a chat is not
+### 4. Pasting into a terminal is fine. Pasting into a chat is not
 
 This trips people because the guide says both "paste this" and "type it by hand," and the reason is not obvious.
 
-**Pasting into a terminal (B) is always safe** and usually safer than typing, because you cannot fat-finger it. **Pasting a secret into a conversation with a model (A or C) is the thing to never do** — that text goes to the provider, into their logs, and into your session history, and cannot be recalled.
+**Pasting into a terminal is always safe** — 💻 LAPTOP, 🖥️ MINI-agent, 🔑 MINI-admin — and usually safer than typing, because you cannot fat-finger it. **Pasting a secret into a conversation with a model — 💬 ASSISTANT or 🤖 HERMES — is the thing to never do.** That text goes to the provider, into their logs, and into your session history, and cannot be recalled.
 
 One exception, for a different reason: when copying a **password out of a styled document or web page**, type it instead. Rich text substitutes smart quotes and look-alike characters, and the failure looks like a wrong password rather than a mangled one.
 
 If you do slip and paste a secret into a chat, **rotate the key**. Deleting the message does not unsend it.
 
-### 4. Using nano, if you have no editor preference
+### 5. Using nano, if you have no editor preference
 
 Several steps ask you to edit a file. `nano` is on every Mac and needs no setup:
 
@@ -65,11 +122,9 @@ Ctrl+C does *not* exit, which is the usual moment of panic.
 
 Separately: **a block beginning `cat > somefile <<'EOF'` must be pasted whole**, including the final `EOF` line. Type it a line at a time and you will get a bare `>` prompt with no explanation.
 
-### 5. Budget for the resilience layer
+### 6. Budget for the resilience layer
 
 It is document 09 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
-
----
 
 ---
 
@@ -136,20 +191,35 @@ Worth fixing before anything else, because the words get used loosely everywhere
 
 ---
 
-## Prerequisites — gather before you start
+## Prerequisites
 
-- A **dedicated Mac** that can run 24/7 (a Mac mini is ideal; an always-on MacBook works). It will run headless once set up.
-- A **spare email** for a **dedicated agent Apple ID** (do NOT use your personal Apple ID for the agent).
-- A second spare email for a **dedicated agent Gmail** (the identity the agent sends *from* — see [Google Workspace](05-google-workspace.md)).
-- An [**OpenRouter**](https://openrouter.ai) **account**, funded, with a spending-capped API key.
-- Your phone, on the same network for setup, and a borrowed screen + keyboard for first boot.
-- **A spare phone number** for the agent's Apple ID two-factor — a cheap prepaid SIM or a second number you control. This bites in [document 03](03-messaging-and-service.md) and there is no way around it.
-- **A second phone**, borrowed for five minutes, to prove the sender allowlist actually refuses a stranger ([03](03-messaging-and-service.md)).
-- **A git host account** for the state backup, and a free **uptime/dead-man's-switch account** such as Healthchecks.io — both needed in [09](09-resilience.md).
-- **An external drive** for whole-machine backup, and a **password manager** to hold its encryption password and your recovery key. Also [09](09-resilience.md).
+Split by when you actually need them, because a list that front-loads everything reads as a barrier before it is one. Only the first group blocks you today.
+
+### Before you start
+
+- **A dedicated Mac that can run 24/7.** A Mac mini is ideal; an always-on MacBook works. It will run headless once set up.
+- **A screen and keyboard you can plug into it** for first boot and the initial account setup. If your agent machine *is* a laptop, you already have both.
+- **One dedicated Google account for the agent.** This single account does two jobs: it is the agent's **Apple ID** (for iMessage) *and* the address it **sends mail from**. There is no reason to create two.
+
+  Make it at [accounts.google.com](https://accounts.google.com/signup) and name it so its purpose is obvious to you later — `yourname.agent@gmail.com` is the convention I use. Set **your own everyday email as its recovery address**, so you are the one who can get back into it. Do not reuse a personal account for this: the whole point is that the agent has an identity of its own, and that anything it sends is visibly from the agent rather than from you.
+- **An [OpenRouter](https://openrouter.ai) account**, funded, with a spending-capped key ([document 02](02-provider-and-security.md) covers the cap).
+- Your phone, on the same network as the Mac during setup.
 - Optional: an Ethernet cable if the box will live near your router.
 
-Gather these now. Four of the six only announce themselves halfway through, and two of them close a Saturday's work if you do not have them.
+### Before document 03 (messaging)
+
+- **A phone number for the agent's Apple ID.** Apple wants a trusted number for two-factor, and **your own number is fine** — Apple does not document any restriction on using one number across accounts, and it is what I did. You do not need a second SIM.
+
+  What *does* matter is the setting one screen further on. See the note in [document 03](03-messaging-and-service.md) about which addresses the agent's Messages receives at — get that wrong and your personal texts start arriving on the mini.
+- **A second phone**, borrowed for five minutes, so you can prove the sender allowlist actually refuses a stranger. Any phone that is not yours will do.
+
+### Before document 09 (resilience)
+
+Nothing here blocks the build. Get them when you reach that chapter.
+
+- **A GitHub account** (or GitLab, Bitbucket, or any host you prefer) for the off-machine state backup. Free tier is fine; the repository must be **private**. Sign up at [github.com](https://github.com/signup) if you do not have one.
+- **A free uptime / dead-man's-switch account** such as [Healthchecks.io](https://healthchecks.io). Strongly recommended rather than required — without it, the machine going dark is the one failure that produces no signal at all.
+- **Optional: an external drive** for whole-machine backup, plus a password manager to hold its encryption password. This is the *second* backup layer; the git backup above covers the agent's knowledge, and this covers everything else. Genuinely optional, and [document 09](09-resilience.md) is explicit about what you are choosing not to protect if you skip it.
 
 ---
 
@@ -157,7 +227,7 @@ Gather these now. Four of the six only announce themselves halfway through, and 
 
 **👤 YOU — all hands-on at the machine.** Physical/GUI first-boot work; no agent does this for you. The security model starts here: the agent runs as a **least-privilege user**, not as you.
 
-1. **First boot / macOS setup** on the dedicated Mac (borrowed screen + keyboard).
+1. **First boot / macOS setup** on the dedicated Mac, with a screen and keyboard attached. (If the machine is a laptop, you already have both.)
 2. **Create two accounts** — *System Settings → Users & Groups → Add Account…* (click the padlock and authenticate first):
    - An **Administrator** account (you — management, installs, system settings).
    - A **Standard** (non-admin) account for the agent (call it e.g. `agent`). This is the account the agent runs under; a Standard account cannot install system software or change security settings — that's the point. Confirm it lists as "Standard," not "Admin."
@@ -225,7 +295,7 @@ Gather these now. Four of the six only announce themselves halfway through, and 
 4. Set up **shell aliases** so you're not typing the IP each time — one to reach the agent, one for a plain shell, one for admin.
 5. **Keep-alive:** SSH keepalive settings so long sessions don't drop; a plain SSH session dies if your laptop sleeps (see the tmux note in [always-on service](03-messaging-and-service.md)). For roaming/flaky connections, **mosh** survives network changes and sleep far better — worth installing if you connect from a laptop that moves.
 
-🤖 **Delegate 4–5** — paste to your agent *on your laptop*:
+💬 **ASSISTANT** — paste this. Note that the file it writes, `~/.ssh/config`, is on **💻 LAPTOP**, not on the agent machine — this is the one step in the whole guide that configures your own computer rather than the Mac mini:
 
 ```text
 Set up my SSH config for a remote Mac at <tailscale-ip>. In ~/.ssh/config add host
@@ -287,7 +357,7 @@ What Hermes gives you: the agent harness itself, the messaging gateway, the skil
 
 If your candidate lacks per-job tool scoping or an immutable identity file, the security half of this guide degrades from structural controls to polite requests. That is the question to ask first.
 
-**You will also need a coding agent to drive the build** — a terminal-based one you can point at this machine. The 🤖 DELEGATE prompts throughout assume you have one and can run it. If you do not, that is step zero, and it is a genuine prerequisite rather than a nicety: the method here is *you direct, the agent builds*, and without one you are hand-typing several hundred commands.
+**You also need 💬 ASSISTANT open** — see [conventions §1](#1-what-you-need-beside-you-and-how-to-use-it). It does not have to execute anything; it mostly answers *what do I type, and where*.
 
 ---
 
@@ -300,7 +370,7 @@ If your candidate lacks per-job tool scoping or an immutable identity file, the 
 
 **If you run a fork or a customised build, read the drift note in [lessons](../LESSONS.md) before you install** — the version you stand up today starts drifting from upstream immediately, and upstream keeps shipping security and resource fixes you won't automatically get.
 
-🤖 **Delegate the install** — logged in as the agent user, paste to your agent:
+💬 **ASSISTANT** — paste this, and run the commands it gives you in 🖥️ **MINI-agent**. The `whoami` guard in the prompt exists because running this in the wrong account is the classic way to install the agent somewhere useless:
 
 ```text
 Install Hermes on this Mac as the CURRENT user. First confirm with `whoami` that we are
@@ -312,11 +382,11 @@ doctor and show me the results before continuing.
 
 ---
 
-## Part D — Open window (C), and write the command down
+## Part D — Open the 🤖 HERMES window, and write the command down
 
-Everything from the next document onward gets pasted into **Hermes' own interactive session** — window **(C)** in the [conventions](01-foundation.md#conventions-read-these-once). You need to be able to open it before you go on, and it is not `hermes doctor`.
+Everything from the next document onward gets pasted into **🤖 HERMES** — Hermes' own interactive session, started from 🖥️ MINI-agent. You need to be able to open it before you go on, and the command is not `hermes doctor`.
 
-Ask **(A)**, and do this now rather than discovering the gap at the end of the next chapter:
+Ask 💬 **ASSISTANT**, and do this now rather than discovering the gap at the end of the next chapter:
 
 ```text
 What is the exact command that starts an interactive chat session with Hermes

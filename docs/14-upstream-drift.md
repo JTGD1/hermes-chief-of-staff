@@ -82,7 +82,7 @@ Do not decide this early. Run the scanner for a couple of months first and let t
 
 ---
 
-🤖 **Delegate (C)** — paste to Hermes' own session:
+🤖 **HERMES** — paste into Hermes' own interactive session:
 
 ```text
 Build an upstream drift process in three parts.

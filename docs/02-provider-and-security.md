@@ -20,9 +20,9 @@ By the end of this document the agent talks to a model provider through a spendi
 4. **👤** **Privacy settings, before any sensitive use.** In the OpenRouter web console these live under *Settings → Privacy*. Two things to turn **off**: permission to train on your prompts, and prompt logging/publishing. The exact toggle labels move between releases, so go by what they do rather than by name — if a switch would let anyone but you see your prompts, it should be off.
 
    For genuinely sensitive material there is also **Zero Data Retention**, which restricts routing to providers that do not store requests at all. It is a real control and it has real costs: fewer models available, and it can disable prompt caching, which makes everything more expensive. Turn it on, send one test message, and check both that your default model still answers and what it cost — before you rely on it.
-5. **🔍 ASK, THEN TYPE — put the API key in by hand.** This is the step every guide skips, so here is the whole of it. Three windows are involved and they matter (see [conventions](01-foundation.md#conventions-read-these-once)).
+5. **🔍 ASK, THEN TYPE — put the API key in by hand.** This is the step every guide skips, so here is the whole of it. Three windows are involved and which one you are in matters (see [conventions](01-foundation.md#conventions-read-these-once)).
 
-   **(A) — ask your coding agent for the shape, not the secret.** It knows where its own config lives; you do not, and it varies by install. Paste this into your coding agent:
+   💬 **ASSISTANT — ask for the shape, not the secret.** It knows where its own config lives; you do not, and it varies by install. Paste this into your assistant:
 
    ```text
    Do NOT ask me for my API key and do NOT read any file containing one.
@@ -35,10 +35,10 @@ By the end of this document the agent talks to a model provider through a spendi
 
    You should get back something like *"`~/.hermes/config.toml`, under `[providers.openrouter]`, as `api_key = "sk-or-..."`"*. Write the path down.
 
-   **(B) — open a plain terminal on the Mac, as the `agent` account.** Not the window your coding agent is working in. If you are already SSHed in, open a second connection:
+   🖥️ **MINI-agent — open a plain terminal on the agent machine.** Not the window your assistant is working in. If you are already SSHed in, open a second connection:
 
    ```bash
-   # (B) on your laptop, opening a fresh shell on the Mac
+   # 💻 LAPTOP → opens a 🖥️ MINI-agent shell
    ssh <agent-user>@<tailscale-ip>
    whoami                          # confirm you are the agent account, not admin
    nano <the config path it gave you>
@@ -65,18 +65,18 @@ By the end of this document the agent talks to a model provider through a spendi
    **Then lock the file down.** A config holding a live credential should not be readable by other accounts on the machine:
 
    ```bash
-   # (B) same terminal
+   # 🖥️ MINI-agent, same terminal
    chmod 600 <the config path>
    ls -l <the config path>
    ```
 
    ✅ **Done when** that last command prints a line starting `-rw-------`. Read it as: one `rw` for you, then **six dashes**. If you see any letters in those six positions — `-rw-r--r--`, for instance — the `chmod` did not take, and you should check you typed the same path both times.
 
-   **Finally, prove it works without ever seeing the key again.** Back in **(A)**: 🤖 *"Make one cheap test call to the provider and tell me which model answered. Do not print the key, any part of it, or the file containing it."*
+   **Finally, prove it works without ever seeing the key again.** Back in 💬 **ASSISTANT**: 🤖 *"Make one cheap test call to the provider and tell me which model answered. Do not print the key, any part of it, or the file containing it."*
 
    ✅ **Done when** it reports a model name and a successful reply. If it reports a 401, the key is wrong or mistyped; if a 403, see the spend-cap gotcha below.
 
-🤖 **Delegate the non-secret config** — once the key's in place, paste to your agent:
+💬 **ASSISTANT** — once the key is in place, paste this:
 
 ```text
 Configure Hermes' model settings. I've already put the API key into the config by hand —
@@ -91,7 +91,7 @@ answered.
 The key's own limits are a different endpoint from the balance, and it is the one to watch:
 
 ```bash
-# (B) a plain terminal. Read the key from a prompt rather than typing it into the
+# 🖥️ MINI-agent. Read the key from a prompt rather than typing it into the
 # command line — an argument would land in your shell history, which is the same
 # reason the keychain command below reads from a prompt too.
 read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $KEY"; unset KEY
@@ -114,7 +114,7 @@ read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bear
    **(Preferred) A real secret store the agent reads at runtime.** On macOS you already have one and it needs nothing installed: the **Keychain**, reachable from any shell with the `security` command. Store the key once, by hand:
 
    ```bash
-   # (B) A TERMINAL ON THE MAC, AS THE `agent` ACCOUNT. This matters more than
+   # 🖥️ MINI-agent — THE ACCOUNT MATTERS MORE HERE THAN ANYWHERE ELSE. This matters more than
    # anything else on this page: the Keychain is per-machine AND per-account.
    # Run this on your laptop, or on the Mac as admin, and it will report success
    # while the agent can never read it — and every symptom afterwards looks like
@@ -130,7 +130,7 @@ read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bear
    To confirm it stored, ask the Keychain whether the item exists — this deliberately does **not** print the value:
 
    ```bash
-   # (B) same terminal
+   # 🖥️ MINI-agent, same terminal
    security find-generic-password -a "$USER" -s "openrouter-api-key" >/dev/null && echo "stored OK"
    ```
 

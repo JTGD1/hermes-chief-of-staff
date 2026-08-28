@@ -10,7 +10,7 @@ By the end of this document you can text the agent from your phone and get a rep
 
 **👤 YOU.** Apple ID sign-in, GUI permission grants, and typing the BlueBubbles password by hand — an agent can't do these, and must never handle the password. This is the fiddliest part; the gotchas below are where people get stuck.
 
-1. **Create a dedicated agent Apple ID** (using your spare email). Sign into **Messages** on the Mac with it — NOT your personal Apple ID. You and the agent will each text this one contact.
+1. **Create the agent's Apple ID** using the dedicated Google account from [the prerequisites](01-foundation.md#prerequisites) — the same `yourname.agent@gmail.com` that will also send its mail. Sign into **Messages** on the Mac with it, **not** your personal Apple ID. That address is how you will text the agent, and it is the one contact you and it share.
 2. **Install** [**BlueBubbles**](https://bluebubbles.app) **Server** on the Mac, then grant it two macOS permissions. Neither is optional and neither is granted by the installer:
 
    - *System Settings → Privacy & Security → **Full Disk Access*** → **+** → select BlueBubbles Server
@@ -34,7 +34,7 @@ By the end of this document you can text the agent from your phone and get a rep
 
    Where that list lives is install-specific, so ask: 🤖 *"Where is the gateway's inbound sender allowlist configured — exact file path and exact key name? What format does it expect each entry in: E.164 with a leading +, bare digits, or an Apple ID email? Show me the current contents. Do not change anything yet."*
 
-   Add both your **phone number** and the **Apple ID email** associated with your iMessage account — messages can arrive addressed to either, and an allowlist covering only one produces intermittent silence that is maddening to diagnose. Verify it by texting the agent's number from a second phone and confirming **nothing happens** — no reply, no error, no log entry that suggests it considered answering. So test it: text the agent from a second phone and confirm nothing at all happens — no reply, no error, no log line suggesting it considered answering.
+   Add both your **phone number** and the **Apple ID email** associated with your iMessage account — messages can arrive addressed to either, and an allowlist covering only one produces intermittent silence that is maddening to diagnose. Then test it: text the agent from a second phone and confirm **nothing at all happens** — no reply, no error, no log line suggesting it considered answering.
 7. **Test the round-trip:** text the agent Apple ID from your phone; confirm a reply. Set that thread as the agent's "home channel" for briefings.
 
 ### Advanced, opt-in only — enabling the Private API by disabling SIP
@@ -73,7 +73,9 @@ After enabling, tick "Messages Private API," **quit Messages** so BlueBubbles ca
 
 The fiddliest part of the whole build, and none of it is documented well.
 
-- **The agent's Apple ID needs its own phone number for two-factor.** A fresh Apple ID will demand a trusted phone number, and using your own means your phone gets the agent's verification codes forever. A cheap prepaid SIM or a second number you control is worth the fifteen minutes.
+- **The trusted phone number is fine to share, but the *receiving addresses* are not.** A fresh Apple ID demands a trusted phone number for two-factor, and **your own number works** — Apple publishes no restriction on using one number across accounts, and it is what I did. You do not need a second SIM. The cost is that your phone gets the agent's verification codes, which is mildly annoying and no more.
+
+  **The setting that actually matters is one screen further on.** On the agent machine, in *Messages → Settings → iMessage*, check the list of addresses the agent's account will **receive** at. If your personal phone number is enabled there, messages sent to *you* start arriving on the mini. Turn everything off except the agent's own email address. This is a two-second toggle and a genuinely confusing failure if you miss it.
 - **iMessage activation can take hours, and fails silently.** A brand-new Apple ID often sits in "waiting for activation" with no error. It usually resolves by itself; if it does not, signing out of iMessage and back in, or toggling it off and on in *Settings → Messages*, is the standard fix. Do not start debugging the bridge until iMessage is confirmed active on that account.
 - **Apple sometimes locks a new Apple ID** created on a fresh machine with no purchase history, especially if you create it and immediately drive it programmatically. If that happens, unlock it through Apple's account recovery on a normal device and let it sit for a day before wiring it up.
 - **Do not use your personal Apple ID.** Beyond the obvious, the bridge needs Full Disk Access to the Messages database — which for your own account means every conversation you have ever had.
@@ -82,7 +84,7 @@ The fiddliest part of the whole build, and none of it is documented well.
 
 ## Part G — Always-on service & the morning briefing
 
-**🤖 DELEGATE** — mechanical config. Paste this first, then the bullets below refine it:
+💬 **ASSISTANT** — mechanical config. Paste this first, then the bullets below refine it:
 
 ```text
 Install the Hermes gateway as a launchd service that starts at login and

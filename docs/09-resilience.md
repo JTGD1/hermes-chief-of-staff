@@ -43,7 +43,7 @@ A dead-man's switch is **not** an ordinary uptime monitor. An uptime monitor cal
 3. Set where its alerts go — **and make it an address that is not on the machine being monitored.** Your personal email is right. The agent's own mailbox is not.
 4. Copy the **ping URL** it gives you. That URL is a write credential: anyone holding it can silence your alarm. Treat it as a secret and put it in the store, not in the chat ([security hardening](02-provider-and-security.md)).
 
-**Then test it by not doing anything.** Ping the URL once by hand from a **(B)** terminal:
+**Then test it by not doing anything.** Ping the URL once by hand from 🖥️ **MINI-agent**:
 
 ```bash
 curl -fsS <ping-url>
@@ -144,7 +144,7 @@ The bullet above says "scan for secrets before every push, and fail on a hit." H
 **Do not write your own patterns as your only layer.** A hand-rolled regex set catches the shapes you thought of, and provider key formats change without telling you. Use a maintained scanner as the gate:
 
 ```bash
-# (B) a terminal on the Mac, as the agent account, inside the state repo
+# 🖥️ MINI-agent, inside the state repo
 brew install gitleaks
 gitleaks detect --source . --no-banner     # scan what is already committed — run this ONCE, now
 ```
@@ -156,7 +156,7 @@ If that finds something already in your history, stop and deal with it before pu
 Then make it block automatically, as a pre-push hook:
 
 ```bash
-# (B) in the repository root
+# 🖥️ MINI-agent, in the repository root
 cat > .git/hooks/pre-push <<'EOF'
 #!/bin/sh
 # Scan the COMMITS being pushed, not the index. `gitleaks protect --staged`
@@ -184,7 +184,7 @@ Two things to know. `.git/hooks/` is **not** version-controlled, so this does no
 And **verify the hook actually fires** — with your own provider's key format, not a borrowed one. "Key-shaped" is doing real work: gitleaks matches specific provider prefixes and entropy thresholds, so `MY_KEY=abc123` sails straight through and teaches you the gate works when it does not.
 
 ```bash
-# (B) in the repo root. Use a string shaped like YOUR provider's keys —
+# 🖥️ MINI-agent, in the repo root. Use a string shaped like YOUR provider's keys —
 # same prefix, same length — with the body typed as random characters.
 echo 'test = "<a realistic fake key for your own provider>"' > scratch-secret-test.txt
 git add scratch-secret-test.txt && git commit -m "hook test"

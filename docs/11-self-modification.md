@@ -93,7 +93,7 @@ The cheap fix is version control. If the artifacts it writes to live in a reposi
 
 ## Build it
 
-🤖 **Delegate (C)** — paste to Hermes' own session. The reasoning above is what makes this safe to run; do not lift the prompt out of the chapter.
+🤖 **HERMES** — paste into Hermes' own interactive session. The reasoning above is what makes this safe to run; do not lift the prompt out of the chapter.
 
 ```text
 Build a two-stage gate between anything you judge to be true and anything that
