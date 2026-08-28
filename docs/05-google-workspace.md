@@ -18,7 +18,24 @@ Connect the agent's Google access via OAuth. **Scope discipline here is critical
    2. **Enable each API you need, individually.** *APIs & Services → Library*, then search for and enable **Gmail API**, **Google Calendar API**, and **Google Drive API** if you want it. There is no bulk enable; miss one and it fails much later with a permission error that does not name the missing API clearly.
    3. **Configure the consent screen** — the section covering your app's name, support email and audience. Set the user type to **External** (an ordinary Gmail account has no other option), fill the required fields, and **add the agent's own Google address as a test user**. Skipping the test-user step is the most common reason consent fails with an "access blocked" message that says nothing useful.
    4. **Create the credential.** *APIs & Services → Credentials → Create Credentials → OAuth client ID → Application type: **Desktop app***.
-   5. **Download the JSON.** This file — usually named `client_secret_….json` — *is* the output of this whole step. It is a credential: keep it out of any repo, `chmod 600` it, and put it where your harness expects. Ask where that is rather than guessing: 🤖 *"Where does this harness expect the Google OAuth client JSON file to live? Give me the exact path and filename. Do not read the file."*
+   5. **Download the JSON.** This file — usually named `client_secret_….json` — *is* the output of this whole step, and it is a credential.
+
+      It has landed in your **laptop's** Downloads folder, and it needs to be on the **Mac**, under the `agent` account, at a path your harness names. Ask **(A)** where: 🤖 *"Where does this harness expect the Google OAuth client JSON file to live? Give me the exact directory and filename. Do not read the file."*
+
+      Then move it yourself — do not paste its contents into any chat:
+
+      ```bash
+      # (B) on your LAPTOP, in a plain terminal
+      scp ~/Downloads/client_secret_*.json <agent-user>@<tailscale-ip>:<the path it named>
+      ```
+
+      ```bash
+      # (B) then on the MAC, as the agent account
+      chmod 600 <the path it named>
+      ls -l <the path it named>
+      ```
+
+      ✅ **Done when** that prints a line starting `-rw-------` and the filename you expect. Delete the copy in your laptop's Downloads folder afterwards.
 
 2. **👤 Authorise it — and read the headless warning first.**
 
@@ -39,7 +56,7 @@ Connect the agent's Google access via OAuth. **Scope discipline here is critical
 - If you want your **personal** Gmail to be truly send-incapable, scope it **`gmail.readonly` only** (the agent can read/search it but not label, draft, or send). All composing/sending happens through the dedicated agent account.
 - **Verify at the provider, not by the label you intended:** check the granted scopes via Google's live tokeninfo endpoint (or the `myaccount.google.com/permissions` page), and confirm an actual send from a "read-only" account is **rejected**. Do not trust that a scope took — prove it.
 
-🤖 **Delegate the verification** — paste to your agent:
+🤖 **Delegate (C)** — paste to Hermes' own session:
 
 ```text
 Check the granted OAuth scopes for each connected Google account via Google's live

@@ -302,11 +302,56 @@ Nothing here is drop-in production code. The skeletons in [`skeletons/`](skeleto
 
 ---
 
-## Before you start
+## Before you start — six conventions
 
-**Never paste a secret into a chat with your agent.** It lands in the model context, the provider's logs, and your session history. Type secrets by hand into config and shells. If you slip, rotate.
+These apply to every document. They are here rather than repeated everywhere, and they answer most of the questions a first build actually raises.
 
-**Budget for the resilience layer.** It is section 09 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
+### 1. Three windows, and every block says which
+
+The build involves three different places you type things. Almost every confusion in a build like this comes from pasting into the wrong one, so each code block and each italic 🤖 question in this guide is labelled:
+
+| | Where | What it is |
+|---|---|---|
+| **(A)** | **Your coding agent** | The terminal-based coding agent you already had *before* Hermes existed. It does the building. Unless a block says otherwise, run it where it can reach the Mac — SSHed in, or installed on the Mac itself under the `agent` account |
+| **(B)** | **A terminal on the Mac, as `agent`** | A plain shell. No agent in it, nothing watching. Where every secret goes |
+| **(C)** | **Hermes' own session** | The agent you are building, once it exists. All eight files in [`prompts/`](prompts/) go here, and so do the inline prompts from document 10 onward |
+
+A few blocks are **(B-admin)** — a terminal on the Mac as your *administrator* account, for the handful of things a Standard account cannot do. They say so.
+
+### 2. Anything in brackets is yours to replace
+
+`<angle brackets>` and `[SQUARE BRACKETS]` both mean *substitute your own value, brackets included*. **If you are about to run a command that still contains a `<` or a `[`, you have missed one.** Some of these fail loudly; `git remote add` will accept a placeholder silently and confuse you two commands later.
+
+### 3. Pasting into a terminal is fine. Pasting into a chat is not
+
+This trips people because the guide says both "paste this" and "type it by hand," and the reason is not obvious.
+
+**Pasting into a terminal (B) is always safe** and usually safer than typing, because you cannot fat-finger it. **Pasting a secret into a conversation with a model (A or C) is the thing to never do** — that text goes to the provider, into their logs, and into your session history, and cannot be recalled.
+
+One exception, for a different reason: when copying a **password out of a styled document or web page**, type it instead. Rich text substitutes smart quotes and look-alike characters, and the failure looks like a wrong password rather than a mangled one.
+
+### 4. Using nano, if you have no editor preference
+
+Several steps ask you to edit a file. `nano` is on every Mac and needs no setup:
+
+```
+nano <the-file>        open it
+                       type your change; arrow keys to move, no mouse
+Ctrl+O  then  Enter    write it out (save)
+Ctrl+X                 exit
+```
+
+Ctrl+C does *not* exit, which is the usual moment of panic.
+
+Separately: **a block beginning `cat > somefile <<'EOF'` must be pasted whole**, including the final `EOF` line. Type it a line at a time and you will get a bare `>` prompt with no explanation.
+
+### 5. Never paste a secret into a chat with your agent
+
+Keys, passwords, tokens. They go into a config file or the Keychain **by hand, in a (B) terminal**. If your agent needs a secret, it reads it at runtime; it never receives the value from you in conversation. If you slip, rotate the key — do not just delete the message.
+
+### 6. Budget for the resilience layer
+
+It is document 09 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
 
 ---
 

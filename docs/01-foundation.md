@@ -16,7 +16,9 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
 *Which agent, when:*
 
-- **Before Hermes exists**, use whatever coding agent you already have — a terminal agent is ideal here because it can run commands on the Mac. That agent runs the build steps with you.
+- **Before Hermes exists**, use whatever coding agent you already have — this guide calls it **(A)**. A terminal-based one is ideal because it can run commands directly.
+
+  **Decide now where it runs, because it changes what every later prompt does.** Two workable arrangements: install it **on the Mac mini under the `agent` account** and drive it over SSH (simplest — everything it does happens where you want it), or run it **on your laptop** and have it SSH out per command (fine, but you must check each prompt is acting on the right machine). The guide assumes the first. Where a step must happen on the laptop instead, it says so explicitly.
 - **Once Hermes is running**, it can help extend and maintain itself (the [prompts](../prompts/README.md), and changes down the line).
 
 *Every step is tagged:*
@@ -96,9 +98,19 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
 **👤 YOU** for the installs and toggles (1–3); **🤖 DELEGATE** the shell config (4–5). You want to reach the box from your laptop without a monitor attached.
 
-1. **👤** Install [**Tailscale**](https://tailscale.com) on both the dedicated Mac and your laptop, signed into the *same* account. This gives the Mac a stable private IP reachable from anywhere, no port-forwarding. Note the Mac's Tailscale IP (the `100.x.y.z` address).
+1. **👤** Install [**Tailscale**](https://tailscale.com) on both the dedicated Mac and your laptop, signed into the *same* account. This gives the Mac a stable private IP reachable from anywhere, no port-forwarding.
+
+   **Find the Mac's Tailscale IP** — a `100.x.y.z` address you will substitute into commands in three later documents. Either click the Tailscale icon in the Mac's menu bar, or run `tailscale ip -4` in a terminal on it, or read it from the machine list at [login.tailscale.com](https://login.tailscale.com). Write it down.
 2. **👤** Enable **Remote Login (SSH)** on the Mac: *System Settings → General → Sharing → Remote Login → on.*
-3. **👤** From your laptop, confirm `ssh <agent-user>@<tailscale-ip>` reaches a shell.
+3. **👤** From your laptop, confirm you can reach a shell:
+
+   ```bash
+   ssh <agent-user>@<tailscale-ip>
+   ```
+
+   **Two things happen on a first connection that surprise people.** It prints a host fingerprint and asks whether to continue — you must type the whole word `yes`; a bare `y` is rejected. Then it asks for the agent account's password, and **nothing appears as you type it** — no dots, no asterisks. The keyboard is working; just type it and press Enter.
+
+   ✅ **Done when** your prompt changes to show the Mac's hostname. Type `whoami` and confirm it prints the agent account's name. `exit` returns you to your laptop.
 4. Set up **shell aliases** so you're not typing the IP each time — one to reach the agent, one for a plain shell, one for admin.
 5. **Keep-alive:** SSH keepalive settings so long sessions don't drop; a plain SSH session dies if your laptop sleeps (see the tmux note in [always-on service](03-messaging-and-service.md)). For roaming/flaky connections, **mosh** survives network changes and sleep far better — worth installing if you connect from a laptop that moves.
 

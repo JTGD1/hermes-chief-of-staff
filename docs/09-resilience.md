@@ -45,7 +45,15 @@ A dead-man's switch is **not** an ordinary uptime monitor. An uptime monitor cal
 3. Set where its alerts go — **and make it an address that is not on the machine being monitored.** Your personal email is right. The agent's own mailbox is not.
 4. Copy the **ping URL** it gives you. That URL is a write credential: anyone holding it can silence your alarm. Treat it as a secret and put it in the store, not in the chat ([security hardening](02-provider-and-security.md)).
 
-**Then test it by not doing anything.** Ping the URL once by hand (`curl -fsS <ping-url>`) and confirm the check goes green. Then leave it alone past the grace window and confirm you actually get the alert. An untested alarm is an assumption — and this specific one is the single thing standing between "the box died" and "I found out on Thursday."
+**Then test it by not doing anything.** Ping the URL once by hand from a **(B)** terminal:
+
+```bash
+curl -fsS <ping-url>
+```
+
+✅ **Done when** the check turns green in the Healthchecks web UI. In the terminal you will see *nothing at all* — `-s` suppresses output and success is silent. An empty response is the pass, not a failure.
+
+Now the real test: leave it alone past the grace window. Then leave it alone past the grace window and confirm you actually get the alert. An untested alarm is an assumption — and this specific one is the single thing standing between "the box died" and "I found out on Thursday."
 
 Reference implementation: [`health_digest.py`](../skeletons/health_digest.py).
 
@@ -79,8 +87,12 @@ paths. Do not create or modify anything.
 cd <the state directory it named>
 git init -b main
 printf '%s\n' '.env' '*.log' '__pycache__/' '.venv/' > .gitignore   # plus anything from its second list
-git add -A && git status --short      # READ THIS. Anything here you did not expect, stop and fix .gitignore first.
+git add -A && git status --short      # READ THIS — see below before continuing
 ```
+
+**Reading that output.** Each line is a two-letter status then a path. `A ` means *added* — this file is going into the commit. `??` means *untracked* — it is not. You are scanning the `A ` lines for anything you did not expect: a `.env`, a token file, a database, a virtual environment, a cache directory.
+
+Anything wrong, stop and fix `.gitignore` before continuing — `nano .gitignore`, add the path, save with `Ctrl+O`, `Enter`, `Ctrl+X`, then `git reset` and re-run the `git add -A && git status --short`. Note the earlier `printf … > .gitignore` uses `>`, which **overwrites**; if you are adding to an existing file use `>>` or just edit it.
 
 That `git status` is not a formality — it is the last cheap moment to notice a credential before it becomes a commit.
 
@@ -134,9 +146,12 @@ The bullet above says "scan for secrets before every push, and fail on a hit." H
 **Do not write your own patterns as your only layer.** A hand-rolled regex set catches the shapes you thought of, and provider key formats change without telling you. Use a maintained scanner as the gate:
 
 ```bash
+# (B) a terminal on the Mac, as the agent account, inside the state repo
 brew install gitleaks
 gitleaks detect --source . --no-banner     # scan what is already committed — run this ONCE, now
 ```
+
+✅ **Done when** it exits without listing findings (`echo $?` prints `0`). Any output naming a file and a rule is a real hit.
 
 If that finds something already in your history, stop and deal with it before pushing anywhere: the credential must be **rotated**, not just deleted, because a commit that reached any remote must be treated as public.
 
@@ -153,7 +168,22 @@ EOF
 chmod +x .git/hooks/pre-push
 ```
 
-Two things to know. `.git/hooks/` is **not** version-controlled, so this does not travel with a clone and must be recreated if you move the repo — worth a line in your own notes. And **verify the hook fires**: put a fake key-shaped string in a scratch file, commit it, attempt a push, and confirm the push is refused. A gate you have only read is not a gate. Then delete the scratch file.
+Note that `cat > .git/hooks/pre-push` requires you to be in the **repository root** — the directory containing `.git` — and that the whole block including the closing `EOF` must be pasted at once.
+
+Two things to know. `.git/hooks/` is **not** version-controlled, so this does not travel with a clone and must be recreated if you ever move the repo — worth a line in your own notes.
+
+And **verify the hook actually fires.** "Key-shaped" is doing real work here: gitleaks matches specific provider formats with entropy thresholds, so `MY_KEY=abc123` sails straight through and teaches you the gate works when it does not. Use a string that genuinely matches a rule:
+
+```bash
+# (B) in the repo root
+echo 'test_key = "sk-ant-api03-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP"' > scratch-secret-test.txt
+git add scratch-secret-test.txt && git commit -m "hook test"
+git push          # this MUST be refused
+```
+
+✅ **Done when** the push is rejected and you see your own `ALERT: secret-shaped content detected` line. If it pushes, the hook is not executable or you are in the wrong directory — check `ls -l .git/hooks/pre-push` shows an `x`.
+
+Then clean up: `git reset --hard HEAD~1 && rm -f scratch-secret-test.txt`. A gate you have only read is not a gate.
 
 Reference implementation: [`backup.py`](../skeletons/backup.py).
 
@@ -164,8 +194,10 @@ A 24/7 process leaks — file descriptors, sockets, memory — and a long-lived 
 - **Raise the OS limits deliberately — and for the interactive session, not just the service.** The default file-descriptor ceiling is low. Raising it for the *background service* is easy to remember and easy to get wrong: a **tmux/terminal interactive session inherits the shell's limit, not the service's**, so it can hit the low ceiling and crash even though the daemon is fine. Raise it in *both* launch paths, and **verify it took inside a fresh interactive session**, not just in the daemon.
 
   ```bash
-  ulimit -n            # what THIS shell has. macOS default is often 256.
+  ulimit -n            # what THIS shell has
   ```
+
+  ✅ macOS commonly defaults to **256**, which is far too low for a long-lived agent session — you want something in the low thousands. If it prints 256, the interactive path is unfixed regardless of what the service has.
 
   For the **launchd service**, the ceiling comes from the plist — `SoftResourceLimits` and `HardResourceLimits`, both with a `NumberOfFiles` key. If your harness generates its plist, the change belongs in the generator, or a "refresh if stale" step will silently strip it. For the **interactive path**, the process must raise its own soft limit at startup. Both, with the exact shapes, are in [`resource_limits.py`](../skeletons/resource_limits.py).
 
@@ -207,6 +239,8 @@ On macOS the built-in answer is **Time Machine**, and there is one ordering trap
 tmutil destinationinfo     # is a destination actually registered?
 tmutil latestbackup        # is there a real backup, and when?
 ```
+
+✅ **Done when** the first prints your drive's name and ID, and the second prints a path ending in a date-stamped folder. Before the first backup completes, `latestbackup` prints `No machine directory found for host` — which reads like a failure and is the correct state for the first hour or so. Re-run it later rather than concluding it is broken.
 
 Run `tmutil latestbackup` again a few days later. **A newer timestamp is the only thing that distinguishes "running on schedule" from "ran once when I set it up."**
 

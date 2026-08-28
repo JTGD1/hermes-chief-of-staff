@@ -8,7 +8,7 @@ The **Build on** column below is that mapping in reverse: the document each prom
 
 **These are not all the prompts in the guide.** Four more are embedded inline in the documents they belong to, because they only make sense alongside the reasoning around them: [testing](../docs/10-testing.md), [untrusted input](../docs/12-untrusted-input.md), [upstream drift](../docs/14-upstream-drift.md) and [control integrity](../docs/16-control-integrity.md). The rule: a prompt lives here if it is part of the core build, and inline if it needs its chapter's argument to be safe to run.
 
-**🤖 DELEGATE** — every one of these is work the agent does to itself. You review.
+**🤖 DELEGATE — window (C).** All eight go into **Hermes' own interactive session**, not your coding agent and not iMessage. One at a time, reviewing each result before the next. Every one is work the agent does to itself; you review.
 
 ---
 

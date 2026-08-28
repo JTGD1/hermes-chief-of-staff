@@ -18,7 +18,7 @@ You are also going to accumulate safety controls: gates, watchdogs, scope restri
 
 Establish it early, before there is much to test, so that everything written afterwards is written with somewhere to put its test.
 
-🤖 **Delegate** — paste to your agent:
+🤖 **Delegate (C)** — paste to Hermes' own session:
 
 ```text
 Create a single canonical test command for this project — one script that runs

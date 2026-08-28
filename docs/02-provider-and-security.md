@@ -14,32 +14,67 @@ By the end of this document the agent talks to a model provider through a spendi
 
 1. **👤** Create the OpenRouter account and **fund it**.
 2. **👤** **Create an API key with a monthly spending cap** — the cap goes on the *key*, not the account. Your hard ceiling against a runaway loop.
+
+   **The key value is shown once, at creation.** Copy it now and park it somewhere safe for the next five minutes — a password manager, not a text file, and not a chat window. If you dismiss that dialog without copying, you cannot retrieve it; you delete the key and make another.
 3. Choose a **default model** (a strong interactive one) and note the cheaper models for routine work ([cost governance](07-cost.md)). Model names version frequently — confirm current identifiers with the provider; don't copy a string from any guide (this one included).
 4. **👤** **Privacy settings, before any sensitive use.** In the OpenRouter web console these live under *Settings → Privacy*. Two things to turn **off**: permission to train on your prompts, and prompt logging/publishing. The exact toggle labels move between releases, so go by what they do rather than by name — if a switch would let anyone but you see your prompts, it should be off.
 
    For genuinely sensitive material there is also **Zero Data Retention**, which restricts routing to providers that do not store requests at all. It is a real control and it has real costs: fewer models available, and it can disable prompt caching, which makes everything more expensive. Turn it on, send one test message, and check both that your default model still answers and what it cost — before you rely on it.
-5. **🔍 ASK, THEN TYPE — put the API key in by hand.** This is the step every guide skips, so here is the whole of it.
+5. **🔍 ASK, THEN TYPE — put the API key in by hand.** This is the step every guide skips, so here is the whole of it. Three windows are involved and they matter (see [conventions](../README.md#before-you-start-six-conventions)).
 
-   Your agent knows where its own config lives; you do not, and it varies by install. But it must never see the key's value. So ask it for the *shape* and supply the *value* yourself:
+   **(A) — ask your coding agent for the shape, not the secret.** It knows where its own config lives; you do not, and it varies by install. Paste this into your coding agent:
 
    ```text
    Do NOT ask me for my API key and do NOT read any file containing one.
    Tell me only: the exact path of the config file where the model provider's
    API key belongs, the exact key or field name, and the exact format of the
-   line. If the key is instead expected in an environment variable or a
-   secret store, tell me which, and the exact name. Then stop.
+   line — show me a sample line with a fake value. If the key is instead
+   expected in an environment variable or a secret store, tell me which, and
+   the exact name. Then stop.
    ```
 
-   You now have a path and a field name. Put the value in yourself, in a shell your agent is not driving — open the file in an editor (`nano ~/path/to/config` is enough if you have no preference), type the key, save.
+   You should get back something like *"`~/.hermes/config.toml`, under `[providers.openrouter]`, as `api_key = "sk-or-..."`"*. Write the path down.
 
-   **Then lock it down and confirm.** A config file holding a live credential should not be world-readable:
+   **(B) — open a plain terminal on the Mac, as the `agent` account.** Not the window your coding agent is working in. If you are already SSHed in, open a second connection:
 
    ```bash
-   chmod 600 <the-config-file>
-   ls -l <the-config-file>     # expect -rw-------
+   # (B) on your laptop, opening a fresh shell on the Mac
+   ssh <agent-user>@<tailscale-ip>
+   whoami                          # confirm you are the agent account, not admin
+   nano <the config path it gave you>
    ```
 
-   Finally, have the agent prove it works *without* showing you the value: 🤖 *"Make one cheap test call to the provider and tell me which model answered. Do not print the key or any part of it."* A successful answer is your verification; you never need to see the string again.
+   Inside nano: move to the right line with the arrow keys, and set the value. If the file already has a placeholder line, replace the placeholder — do not add a second one. So a file that looked like this:
+
+   ```toml
+   [providers.openrouter]
+   api_key = ""
+   ```
+
+   ends up like this, with your real key pasted between the quotes:
+
+   ```toml
+   [providers.openrouter]
+   api_key = "sk-or-v1-abc123...your actual key..."
+   ```
+
+   Keep whatever quoting and spacing the file already uses — that is why you asked for a sample line. Then **`Ctrl+O`, `Enter`, `Ctrl+X`** to save and exit.
+
+   Pasting the key here is fine and safer than typing it. This is a terminal, not a conversation with a model.
+
+   **Then lock the file down.** A config holding a live credential should not be readable by other accounts on the machine:
+
+   ```bash
+   # (B) same terminal
+   chmod 600 <the config path>
+   ls -l <the config path>
+   ```
+
+   ✅ **Done when** that last command prints a line starting `-rw-------`. Read it as: one `rw` for you, then **six dashes**. If you see any letters in those six positions — `-rw-r--r--`, for instance — the `chmod` did not take, and you should check you typed the same path both times.
+
+   **Finally, prove it works without ever seeing the key again.** Back in **(A)**: 🤖 *"Make one cheap test call to the provider and tell me which model answered. Do not print the key, any part of it, or the file containing it."*
+
+   ✅ **Done when** it reports a model name and a successful reply. If it reports a 401, the key is wrong or mistyped; if a 403, see the spend-cap gotcha below.
 
 🤖 **Delegate the non-secret config** — once the key's in place, paste to your agent:
 
@@ -56,10 +91,12 @@ answered.
 The key's own limits are a different endpoint from the balance, and it is the one to watch:
 
 ```bash
-curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY"
+# (B) a plain terminal. This prints no secret, but it needs one — paste your key
+# in place of the placeholder rather than setting a variable you will forget about.
+curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer <your-api-key>"
 ```
 
-That returns the key's usage and any rate/spend limit applied to it. Put this check — a real call, not a stored number — into the health monitor in [resilience](09-resilience.md), so a cap you forgot about surfaces as an alert rather than as a morning with no briefing.
+✅ **Done when** you get a JSON object describing the key — its usage, and any limit set on it. If you get `{"error":...}` with a 401, the header is wrong or you left the placeholder in. That returns the key's usage and any rate/spend limit applied to it. Put this check — a real call, not a stored number — into the health monitor in [resilience](09-resilience.md), so a cap you forgot about surfaces as an alert rather than as a morning with no briefing.
 
 ---
 
@@ -76,17 +113,27 @@ That returns the key's usage and any rate/spend limit applied to it. Put this ch
    **(Preferred) A real secret store the agent reads at runtime.** On macOS you already have one and it needs nothing installed: the **Keychain**, reachable from any shell with the `security` command. Store the key once, by hand:
 
    ```bash
-   # 👤 you type this, with the real value, in your own shell
+   # (B) A TERMINAL ON THE MAC, AS THE `agent` ACCOUNT. This matters more than
+   # anything else on this page: the Keychain is per-machine AND per-account.
+   # Run this on your laptop, or on the Mac as admin, and it will report success
+   # while the agent can never read it — and every symptom afterwards looks like
+   # a provider auth error.
+   whoami          # confirm before continuing
    security add-generic-password -a "$USER" -s "openrouter-api-key" -w
-   # (it prompts for the value and does not echo it — safer than putting it on the command line,
-   #  where it would land in your shell history)
    ```
 
-   Read it back to confirm it stored:
+   It prompts for the value, then prompts again to confirm it, and echoes neither. That is deliberate — passing a secret as a command-line argument would put it in your shell history.
+
+   ✅ **Done when** it returns to the prompt with no output. Silence is success here.
+
+   To confirm it stored, ask the Keychain whether the item exists — this deliberately does **not** print the value:
 
    ```bash
-   security find-generic-password -a "$USER" -s "openrouter-api-key" -w
+   # (B) same terminal
+   security find-generic-password -a "$USER" -s "openrouter-api-key" >/dev/null && echo "stored OK"
    ```
+
+   ⚠️ Adding `-w` to that command prints your key in cleartext to the screen, into terminal scrollback — and into the model's context if you happen to be in a window your agent is driving. There is no reason to ever need it.
 
    Now nothing on disk holds the secret. What goes in the config is a *reference*, and how your harness expresses that is the one thing you need to ask about — 🤖 *"Does this harness support resolving a config value from the macOS keychain or from a shell command at startup? If yes, show me the exact config syntax. If no, tell me plainly and show me how it expects an environment variable instead."* If the answer is no, the launch wrapper reads the keychain and exports the variable, and the secret still never touches a file.
 

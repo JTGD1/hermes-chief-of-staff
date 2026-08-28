@@ -63,7 +63,7 @@ That matters more than it sounds. A recurring failure in agent systems is author
 
 ## Writing it down
 
-🤖 **Delegate** — paste to your agent:
+🤖 **Delegate (C)** — paste to Hermes' own session:
 
 ```text
 Add these interaction conventions to your identity file — the static one the

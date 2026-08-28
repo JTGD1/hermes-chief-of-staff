@@ -20,7 +20,7 @@ Build a **layered stack**, cheapest first:
 
 Route down the stack only on failure. Going straight to a browser for every page is fifty times slower and roughly a hundred times more expensive in wall-clock terms.
 
-🤖 **Delegate** — paste to your agent:
+🤖 **Delegate (C)** — paste to Hermes' own session:
 
 ```text
 Add a layered web-reading stack. Search for candidates, then a dedicated

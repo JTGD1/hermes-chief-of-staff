@@ -28,7 +28,7 @@ Two properties matter, and only their intersection is dangerous.
 
 **Consequential capability.** A shell. Network access. File writes. Send.
 
-🤖 **Delegate** — paste to your agent:
+🤖 **Delegate (C)** — paste to Hermes' own session:
 
 ```text
 Audit every scheduled job and automation for two properties, and give me a

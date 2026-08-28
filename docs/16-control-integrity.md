@@ -116,7 +116,7 @@ Check how your framework distinguishes "explicitly nothing" from "not specified"
 
 ---
 
-🤖 **Delegate** — paste to your agent:
+🤖 **Delegate (C)** — paste to Hermes' own session:
 
 ```text
 Build a control-integrity layer in three parts.
