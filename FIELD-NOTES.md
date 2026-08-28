@@ -99,7 +99,7 @@ Correcting it left the historical series half one measurement method and half an
 
 **Cause.** The isolation fixture redirected the paths it was told about. One path was a module-level constant, frozen at import before any fixture runs, so the fixture never saw it. Every test run appended synthetic data to the real trajectory log — fabricated process IDs, invented counts, timestamps for events that never happened. **A third of that file turned out to be test data.**
 
-**Why the first fix wasn't enough.** Removing the bad rows fixes this instance and nothing about the next module-level constant somebody adds. The generalisable version hashes every real data file before the suite and fails the run if anything outside the temp directory changed — a test of the tests. Written up in [doc 10 §5](docs/10-testing.md).
+**Why the first fix wasn't enough.** Removing the bad rows fixes this instance and nothing about the next module-level constant somebody adds. The generalisable version, and how to build it, is [doc 10 §5](docs/10-testing.md).
 
 ### 4. Outbound worked, inbound was silently dead
 
@@ -123,9 +123,7 @@ Two things worth taking from it. The structural control — a least-privilege ac
 
 ## On cost
 
-The numbers, and the three things I got wrong before checking them, are in the [README](README.md#what-it-costs-and-how-long-it-takes). The short version: roughly $50 in a quiet week; I had guessed about a fifth of that; conversation costs more than every scheduled job combined; and two jobs polling far faster than the world they watched were two thirds of all scheduled spend.
-
-Go and read your provider's usage export in week one, not month two.
+The numbers, and the three things I had wrong before I looked at them, are in the [README](README.md#what-it-costs-and-how-long-it-takes).
 
 ---
 

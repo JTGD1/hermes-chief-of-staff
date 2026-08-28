@@ -34,7 +34,7 @@ By the end of this document you can text the agent from your phone and get a rep
 
    Where that list lives is install-specific, so ask: 🤖 *"Where is the gateway's inbound sender allowlist configured — exact file path and exact key name? What format does it expect each entry in: E.164 with a leading +, bare digits, or an Apple ID email? Show me the current contents. Do not change anything yet."*
 
-   Add both your **phone number** and the **Apple ID email** associated with your iMessage account — messages can arrive addressed to either, and an allowlist covering only one produces intermittent silence that is maddening to diagnose. Verify it by texting the agent's number from a second phone and confirming **nothing happens** — no reply, no error, no log entry that suggests it considered answering. An allowlist you have only read is not an allowlist.
+   Add both your **phone number** and the **Apple ID email** associated with your iMessage account — messages can arrive addressed to either, and an allowlist covering only one produces intermittent silence that is maddening to diagnose. Verify it by texting the agent's number from a second phone and confirming **nothing happens** — no reply, no error, no log entry that suggests it considered answering. So test it: text the agent from a second phone and confirm nothing at all happens — no reply, no error, no log line suggesting it considered answering.
 7. **Test the round-trip:** text the agent Apple ID from your phone; confirm a reply. Set that thread as the agent's "home channel" for briefings.
 
 ### Advanced, opt-in only — enabling the Private API by disabling SIP
@@ -117,6 +117,12 @@ Review the result. The briefing job uses the ready-made [briefing prompt](../pro
 ---
 
 ## Next
-**Run now:** [Prompt 04 — daily briefing](../prompts/04-daily-briefing.md). This builds your first automation as a three-stage pipeline. Do not call it working until it has fired on its own schedule once and you have read what it produced.
+**Run now:** [Prompt 04 — daily briefing](../prompts/04-daily-briefing.md), in two passes.
+
+**Build the weather-and-schedule half now.** The pipeline shape, the launchd job and the delivery path are what this document is for, and you can prove all three without any Google access.
+
+**Its calendar and inbox sections will be empty until [document 05](05-google-workspace.md).** That is the correct behaviour, not a failure — OAuth comes two chapters later, and building the pipeline first is deliberate so that you meet the BUILT-vs-LIVE distinction on something cheap. Come back and re-run the prompt after 05 to wire the mail and calendar fetches in.
+
+Do not call it working until it has fired on its own schedule once and you have read what it produced.
 
 **Go to:** [04 — Interaction conventions](04-interaction.md) — a small fixed vocabulary for talking to it, including reactions as a zero-cost approval channel.

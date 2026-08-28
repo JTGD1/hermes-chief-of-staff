@@ -8,8 +8,6 @@ By the end of this document silent failures become loud, your agent's accumulate
 
 ## Part M — Resilience
 
-*This is the layer that separates a demo from something you can actually depend on. Every item here is a failure mode that stays invisible until it causes real damage. Build it early — retrofitting it after a bad outage is the hard way to learn it.*
-
 > *Part L in the original numbering is now [LESSONS.md](../LESSONS.md) — the operating principles were pulled out of the sequence because they apply throughout rather than at one step. That is why the lettering jumps from K to M.*
 
 ### M1 — One health monitor that makes silent failures *loud*
@@ -158,9 +156,18 @@ If that finds something already in your history, stop and deal with it before pu
 Then make it block automatically, as a pre-push hook:
 
 ```bash
+# (B) in the repository root
 cat > .git/hooks/pre-push <<'EOF'
 #!/bin/sh
-gitleaks protect --staged --no-banner || {
+# Scan the COMMITS being pushed, not the index. `gitleaks protect --staged`
+# is the pre-COMMIT form: by pre-push time the index matches HEAD, the diff is
+# empty, and it exits 0 on a repo full of secrets.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"   # cron and hooks do not inherit your shell PATH
+command -v gitleaks >/dev/null || {
+  echo "ALERT: gitleaks not found — refusing to push unscanned." >&2
+  exit 1
+}
+gitleaks detect --source . --no-banner --redact || {
   echo "ALERT: secret-shaped content detected — push REFUSED." >&2
   exit 1
 }
@@ -168,22 +175,33 @@ EOF
 chmod +x .git/hooks/pre-push
 ```
 
+Two things in there are load-bearing and neither is obvious. **`detect`, not `protect`** — `protect --staged` is the *pre-commit* form and is silently inert at pre-push, which is the trap I fell into writing this. And **the explicit `PATH`** — hooks and scheduled jobs do not inherit your interactive shell's environment, so on Apple silicon `gitleaks` is simply not found, and without the `command -v` guard the hook would then exit 0 and wave everything through.
+
 Note that `cat > .git/hooks/pre-push` requires you to be in the **repository root** — the directory containing `.git` — and that the whole block including the closing `EOF` must be pasted at once.
 
 Two things to know. `.git/hooks/` is **not** version-controlled, so this does not travel with a clone and must be recreated if you ever move the repo — worth a line in your own notes.
 
-And **verify the hook actually fires.** "Key-shaped" is doing real work here: gitleaks matches specific provider formats with entropy thresholds, so `MY_KEY=abc123` sails straight through and teaches you the gate works when it does not. Use a string that genuinely matches a rule:
+And **verify the hook actually fires** — with your own provider's key format, not a borrowed one. "Key-shaped" is doing real work: gitleaks matches specific provider prefixes and entropy thresholds, so `MY_KEY=abc123` sails straight through and teaches you the gate works when it does not.
 
 ```bash
-# (B) in the repo root
-echo 'test_key = "sk-ant-api03-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP"' > scratch-secret-test.txt
+# (B) in the repo root. Use a string shaped like YOUR provider's keys —
+# same prefix, same length — with the body typed as random characters.
+echo 'test = "<a realistic fake key for your own provider>"' > scratch-secret-test.txt
 git add scratch-secret-test.txt && git commit -m "hook test"
 git push          # this MUST be refused
 ```
 
-✅ **Done when** the push is rejected and you see your own `ALERT: secret-shaped content detected` line. If it pushes, the hook is not executable or you are in the wrong directory — check `ls -l .git/hooks/pre-push` shows an `x`.
+✅ **Done when** the push is rejected and you see your own `ALERT: secret-shaped content detected` line.
 
-Then clean up: `git reset --hard HEAD~1 && rm -f scratch-secret-test.txt`. A gate you have only read is not a gate.
+**If it pushes anyway**, in likelihood order: gitleaks has no rule for your provider's format (run `gitleaks detect --source . --no-banner` by hand — if that is also clean, the string is the problem, not the hook); the hook is not executable (`ls -l .git/hooks/pre-push` should show an `x`); or you wrote it outside the repository root. Do not move on until you have seen a refusal — an unfired gate is the failure this whole section is about, and it took me two attempts to get this hook right.
+
+Then clean up:
+
+```bash
+git reset --hard HEAD~1 && rm -f scratch-secret-test.txt
+```
+
+⚠️ **If gitleaks has no rule for your provider**, the hook is protecting you against everything except the credential you actually hold. Add a custom rule — `gitleaks` takes a `.gitleaks.toml` with a regex for your prefix — and re-run the test until it refuses.
 
 Reference implementation: [`backup.py`](../skeletons/backup.py).
 
@@ -207,7 +225,7 @@ A 24/7 process leaks — file descriptors, sockets, memory — and a long-lived 
 - **A resource watchdog on a short interval.** The daily health digest is too slow to catch a leak that exhausts within a day. Add a lightweight check every few minutes — open-FD count (and memory) vs the ceiling — that **alerts and auto-recycles *before* the wall**, not after.
 - **A max-session-age recycle.** Nothing interactive should run for weeks; recycle long-lived sessions on a schedule so leaks can't accumulate. Two guardrails are mandatory: **guarded** (skip the recycle if you're actively attached mid-task — don't kill work in progress) and **verified-after** (a recycle that kills the process and then *fails to restart it* has taken your agent offline — strictly worse than the leak it was preventing; confirm the fresh process is actually up and healthy, and alert loudly if the relaunch failed). A kill-without-confirmed-restart is the one way this "safety" mechanism becomes the outage.
 
-> ⚠️ **The attached-guard trap — read this before you ship the recycler.** "Skip if attached" is the right instinct and, taken literally, it can mean the recycler never fires once. If you work the way most people do — a persistent session you stay attached to — then *attached* is the steady state, not the exception, and the guard declines on every single tick. Forever.
+> ⚠️ **The attached-guard trap — read this before you ship the recycler.** "Skip if attached" is the right instinct and, taken literally, it can mean the recycler never fires once. If you work the way most people do — a persistent session you stay attached to — then *attached* is the steady state, not the exception, and the guard declines on every tick, indefinitely, while looking verified.
 >
 > Worse, it will look verified. Every observed run shows the guard correctly holding, which is easily recorded as the control working. It is not: **a control whose every observed run has been it declining to act has not been verified.** You have tested the guard.
 >
@@ -227,7 +245,7 @@ Then ask the follow-on question, which is the one that bites: **if that store is
 
 That has a second-order consequence worth spelling out. If you built the provenance gate in [self-modification](11-self-modification.md), its pointers resolve *against that store*. Lose it and every provenance claim in memory becomes unverifiable — the audit trail dies with the thing it audits.
 
-**Add the disk layer.** Whole-machine backup to an external drive covers disk failure, corruption and deletion, needs no key-custody design, and captures everything rather than one curated subset. Three requirements:
+**Add the disk layer.** Whole-machine backup to an external drive covers disk failure, corruption and deletion, needs no key-custody design, and captures everything rather than one curated subset.
 
 On macOS the built-in answer is **Time Machine**, and there is one ordering trap that will cost you an afternoon if you get it wrong.
 

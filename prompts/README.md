@@ -2,7 +2,7 @@
 
 Eight paste-ready prompts covering the core build.
 
-**These are attachments to the documents, not a separate track.** Each one belongs to a specific document in [`docs/`](../docs/), and you paste it at the point that document says **🤖 DELEGATE**. Run out of order, most of them configure something that does not exist yet. The prompt numbers are their own and do **not** line up with the document numbers — the [map in the root README](../README.md#how-to-actually-work-through-this) shows which goes where.
+**These are attachments to the documents, not a separate track.** Each one belongs to a specific document in [`docs/`](../docs/), and you paste it at the point that document says **🤖 DELEGATE**. Run out of order, most of them configure something that does not exist yet. The prompt numbers are their own and do **not** line up with the document numbers — the [map below](#which-document-uses-which-prompt) shows which goes where.
 
 The **Build on** column below is that mapping in reverse: the document each prompt assumes you have just read. Each of those documents ends with a **Next** block that tells you when to run its prompt — follow the documents and these take care of themselves.
 
@@ -11,6 +11,8 @@ The **Build on** column below is that mapping in reverse: the document each prom
 **🤖 DELEGATE — window (C).** All eight go into **Hermes' own interactive session**, not your coding agent and not iMessage. One at a time, reviewing each result before the next. Every one is work the agent does to itself; you review.
 
 ---
+
+## Which document uses which prompt
 
 | # | Prompt | What it configures | Build on |
 | --- | --- | --- | --- |

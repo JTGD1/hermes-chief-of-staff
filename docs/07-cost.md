@@ -8,7 +8,7 @@ By the end of this document you have a model-selection policy with privacy first
 
 ## Part J — Cost governance
 
-Running everything on your best model is the single biggest avoidable cost in a 24/7 setup.
+Running everything on your best model is the cost mistake everyone warns about. It is real, and in my own usage data it was not the largest one — cadence was. Fix both, in that order.
 
 **Three-gate model choice (in strict order):**
 

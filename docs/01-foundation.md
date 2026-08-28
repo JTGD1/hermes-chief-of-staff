@@ -8,28 +8,131 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
 ## How to use this guide
 
-**What you end up with:** a dedicated always-on machine running an AI agent you talk to over iMessage, that reads your calendar and email, drafts replies, sends you a morning briefing, runs scheduled automations, remembers your decisions, and stays cost-controlled — all behind a hard approval gate for anything consequential.
+**What you end up with:** a dedicated always-on machine running an agent you talk to over iMessage — it reads your calendar and mail, drafts replies, sends a morning briefing, runs scheduled automations, remembers your decisions, and stays cost-controlled, behind an approval gate for anything consequential.
 
-**The worked example** uses a **Mac mini + iMessage (via BlueBubbles) + OpenRouter**. The *roles* generalise: a dedicated always-on box, a messaging bridge, and a model provider. If your stack differs, keep the roles and swap the implementation.
+**The worked example** uses a **Mac mini + iMessage (via BlueBubbles) + OpenRouter**. The *roles* generalise: a dedicated always-on box, a messaging bridge, a model provider. If your stack differs, keep the roles and swap the implementation.
 
-**You drive, your agent builds.** This is *not* a type-every-command manual. It is written to be executed **with** an AI agent: you are the pilot, your agent does the mechanical work, and you review at each gate. Directing an agent and checking its work beats hand-typing setup commands.
+**You drive, your agent builds.** This is not a type-every-command manual. You are the pilot, your agent does the mechanical work, and you review at each gate.
 
-*Which agent, when:*
+*The habit that matters most:* **verify, don't assume** — of your agent as much as of the system. When it says "done," make it *show* you ([lessons](../LESSONS.md)). Run the build one gate at a time rather than turning it loose on the whole guide.
 
-- **Before Hermes exists**, use whatever coding agent you already have — this guide calls it **(A)**. A terminal-based one is ideal because it can run commands directly.
+---
 
-  **Decide now where it runs, because it changes what every later prompt does.** Two workable arrangements: install it **on the Mac mini under the `agent` account** and drive it over SSH (simplest — everything it does happens where you want it), or run it **on your laptop** and have it SSH out per command (fine, but you must check each prompt is acting on the right machine). The guide assumes the first. Where a step must happen on the laptop instead, it says so explicitly.
-- **Once Hermes is running**, it can help extend and maintain itself (the [prompts](../prompts/README.md), and changes down the line).
+## Conventions — read these once
 
-*Every step is tagged:*
+These apply to every document. They are here rather than repeated everywhere, and they answer most of the questions a first build actually raises.
 
-- **👤 YOU** — physical or GUI steps an agent cannot do for you: first boot, System Settings toggles, browser consent screens, pairing. Menu paths are given, because nobody clicks them for you.
-- **🤖 DELEGATE** — mechanical build steps. Paste the section, and the ready-made prompt where one is given, to your agent — then **review before approving anything consequential.**
-- **🔍 ASK, THEN TYPE** — the agent finds it, *you* enter it. Everything involving a secret is this. Your agent can tell you the exact file, key name and format **without ever seeing the value**; you type the value yourself in a shell it is not watching. The guide gives you the question to ask.
+### 1. Three windows, and every block says which
 
-*The habit that matters most:* **verify, don't assume** — of your agent as much as of the system. When it says "done," make it *show* you the confirmation (see [lessons](../LESSONS.md)). A capable agent will occasionally do the wrong thing confidently; the gotchas in this guide are how you catch it. And run the build one gate at a time — have your agent stop and show you before each consequential action, rather than turning it loose on the whole guide.
+The build involves three different places you type things, and almost every confusion in a build like this comes from pasting into the wrong one. Where a block is not explicitly labelled, work it out from these — and if you cannot, that is a bug in the guide worth an issue:
 
-**⚠️ Never paste a secret into your agent's chat** — API keys, passwords, tokens. Those go into a store or config *by hand* (see [security hardening](02-provider-and-security.md)). If your agent needs a secret, it fetches it at runtime; it never receives the value from you in conversation.
+| | Where | What it is |
+|---|---|---|
+| **(A)** | **Your coding agent** | The terminal-based coding agent you already had *before* Hermes existed. It does the building. Unless a block says otherwise, run it where it can reach the Mac — SSHed in, or installed on the Mac itself under the `agent` account |
+| **(B)** | **A terminal on the Mac, as `agent`** | A plain shell. No agent in it, nothing watching. Where every secret goes |
+| **(C)** | **Hermes' own session** | The agent you are building, once it exists. All eight files in [`prompts/`](../prompts/) go here, and so do the inline prompts from document 10 onward |
+
+Some steps need **the Mac's admin account** rather than `agent` — anything with `sudo`, anything behind a padlock in System Settings, and the Homebrew install. Those say so in the surrounding text.
+
+**A fourth place exists and the guide is honest that it is awkward: the Mac's screen.** Two chapters need a GUI on a machine you have made headless — granting the messaging bridge its macOS permissions, and setting up an encrypted backup drive. Turn on *System Settings → General → Sharing → **Screen Sharing*** while you still have a monitor attached, and you can reach it later from your laptop's Finder with `vnc://<tailscale-ip>`. Do that now; it is much harder to arrange after you have returned the borrowed screen.
+
+### 2. Anything in brackets is yours to replace
+
+`<angle brackets>` and `[SQUARE BRACKETS]` both mean *substitute your own value, brackets included*. **If you are about to run a command that still contains a `<` or a `[`, you have missed one.** Some of these fail loudly; `git remote add` will accept a placeholder silently and confuse you two commands later.
+
+### 3. Pasting into a terminal is fine. Pasting into a chat is not
+
+This trips people because the guide says both "paste this" and "type it by hand," and the reason is not obvious.
+
+**Pasting into a terminal (B) is always safe** and usually safer than typing, because you cannot fat-finger it. **Pasting a secret into a conversation with a model (A or C) is the thing to never do** — that text goes to the provider, into their logs, and into your session history, and cannot be recalled.
+
+One exception, for a different reason: when copying a **password out of a styled document or web page**, type it instead. Rich text substitutes smart quotes and look-alike characters, and the failure looks like a wrong password rather than a mangled one.
+
+If you do slip and paste a secret into a chat, **rotate the key**. Deleting the message does not unsend it.
+
+### 4. Using nano, if you have no editor preference
+
+Several steps ask you to edit a file. `nano` is on every Mac and needs no setup:
+
+```
+nano <the-file>        open it
+                       type your change; arrow keys to move, no mouse
+Ctrl+O  then  Enter    write it out (save)
+Ctrl+X                 exit
+```
+
+Ctrl+C does *not* exit, which is the usual moment of panic.
+
+Separately: **a block beginning `cat > somefile <<'EOF'` must be pasted whole**, including the final `EOF` line. Type it a line at a time and you will get a bare `>` prompt with no explanation.
+
+### 5. Budget for the resilience layer
+
+It is document 09 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
+
+---
+
+---
+
+## Architecture
+
+```
+                    ┌─────────────────────────────┐
+   your phone ──────┤  messaging bridge           │
+    (SMS/iMessage)  │  (inbound + outbound)       │
+                    └──────────────┬──────────────┘
+                                   │
+                    ┌──────────────▼──────────────┐
+                    │  gateway (always-on daemon) │
+                    │  routes by sender → profile │
+                    └──────────────┬──────────────┘
+                                   │
+        ┌──────────────────────────┼──────────────────────────┐
+        │                          │                          │
+┌───────▼────────┐      ┌──────────▼─────────┐     ┌──────────▼─────────┐
+│  interactive   │      │  scheduled jobs    │     │  knowledge layer   │
+│  session       │      │  (cron pipelines)  │     │  identity / memory │
+│  (terminal)    │      │  scoped toolsets   │     │  vault / skills    │
+└────────────────┘      └────────────────────┘     └────────────────────┘
+        │                          │                          │
+        └──────────────────────────┼──────────────────────────┘
+                                   │
+                    ┌──────────────▼──────────────┐
+                    │  resilience layer           │
+                    │  health monitor · backups   │
+                    │  external dead-man's-switch │
+                    └─────────────────────────────┘
+```
+
+**A note on the messaging bridge.** The worked example uses iMessage, which means macOS. The *role* — an inbound/outbound bridge routing messages by sender — generalises, and Signal, Telegram and SMS gateways all fill it. On Android or off a Mac, everything from [interaction conventions](04-interaction.md) onward applies unchanged; only [document 03](03-messaging-and-service.md) needs substituting. Reaction-based approvals need a platform with per-message reactions — most have them, plain SMS does not.
+
+---
+
+---
+
+## Vocabulary
+
+Worth fixing before anything else, because the words get used loosely everywhere else you will read about this:
+
+| | |
+|---|---|
+| **Model** | The LLM itself. You rent it from a provider (OpenRouter, Anthropic, OpenAI) and it holds no state between calls |
+| **Harness** | The program that runs the model in a loop, gives it tools, and remembers things. **Hermes is the harness. It is not the model** |
+| **Tool** | A capability the harness exposes to the model — read a file, run a command, send a message |
+| **Skill** | A packaged set of instructions and tools for a recurring job |
+| **Scheduled job** | "Run this at 07:00 daily." Here it usually means the harness's own scheduler rather than Unix cron |
+| **Memory** | Files the harness loads or retrieves so the agent knows things across sessions. Not a model feature — an architecture you design |
+| **Approval gate** | A point where the agent must stop and ask you before acting |
+| **launchd** | macOS's service manager: starts things at boot, restarts them when they crash. Linux equivalent is systemd |
+| **tmux** | Keeps a terminal session alive after you disconnect |
+| **mosh** | An SSH replacement that survives network changes and sleep |
+| **OAuth scopes** | The permissions a service grants an app. The trap in [05](05-google-workspace.md) is that they are broader than their names suggest |
+| **Dead man's switch** | A monitor where *absence* of a signal is the alarm — the only construction that survives the machine going dark |
+| **Secret store** | Somewhere credentials live that is not a file in your repo. On macOS the built-in one is the **Keychain**, reachable from a shell with the `security` command |
+| **`.env`** | A plain text file of `KEY=value` lines that a program reads at startup. Convenient, and the single most common way a secret reaches a public git host |
+| **Deploy key** | An SSH key granting access to *one* repository rather than your whole account. What you use so a machine can push backups without holding your GitHub login |
+| **plist** | macOS's config file format, XML. A launchd service is defined by one |
+| **File descriptor** | A slot the OS gives a process for each open file, socket or pipe. There is a hard ceiling per process (`ulimit -n`), and hitting it breaks everything at once |
+| **CDP** | Chrome DevTools Protocol — how a program drives a real browser that is already running and already logged in |
 
 ---
 
@@ -40,7 +143,13 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 - A second spare email for a **dedicated agent Gmail** (the identity the agent sends *from* — see [Google Workspace](05-google-workspace.md)).
 - An [**OpenRouter**](https://openrouter.ai) **account**, funded, with a spending-capped API key.
 - Your phone, on the same network for setup, and a borrowed screen + keyboard for first boot.
+- **A spare phone number** for the agent's Apple ID two-factor — a cheap prepaid SIM or a second number you control. This bites in [document 03](03-messaging-and-service.md) and there is no way around it.
+- **A second phone**, borrowed for five minutes, to prove the sender allowlist actually refuses a stranger ([03](03-messaging-and-service.md)).
+- **A git host account** for the state backup, and a free **uptime/dead-man's-switch account** such as Healthchecks.io — both needed in [09](09-resilience.md).
+- **An external drive** for whole-machine backup, and a **password manager** to hold its encryption password and your recovery key. Also [09](09-resilience.md).
 - Optional: an Ethernet cable if the box will live near your router.
+
+Gather these now. Four of the six only announce themselves halfway through, and two of them close a Saturday's work if you do not have them.
 
 ---
 
@@ -102,6 +211,8 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
    **Find the Mac's Tailscale IP** — a `100.x.y.z` address you will substitute into commands in three later documents. Either click the Tailscale icon in the Mac's menu bar, or run `tailscale ip -4` in a terminal on it, or read it from the machine list at [login.tailscale.com](https://login.tailscale.com). Write it down.
 2. **👤** Enable **Remote Login (SSH)** on the Mac: *System Settings → General → Sharing → Remote Login → on.*
+
+   **Turn on Screen Sharing at the same time** — *same panel → Screen Sharing → on.* Two later chapters need the Mac's GUI (macOS permission grants for the messaging bridge, and setting up an encrypted backup drive) on a machine you are about to make headless. With this on you can reach it from your laptop's Finder via `vnc://<tailscale-ip>`. It is far easier to enable now than after you have given back the borrowed monitor.
 3. **👤** From your laptop, confirm you can reach a shell:
 
    ```bash
@@ -198,6 +309,25 @@ macOS installer. After install, run `hermes doctor` and show me the full output,
 flagging anything not green. Do NOT enable the browser/Playwright engine. Stop after
 doctor and show me the results before continuing.
 ```
+
+---
+
+## Part D — Open window (C), and write the command down
+
+Everything from the next document onward gets pasted into **Hermes' own interactive session** — window **(C)** in the [conventions](01-foundation.md#conventions-read-these-once). You need to be able to open it before you go on, and it is not `hermes doctor`.
+
+Ask **(A)**, and do this now rather than discovering the gap at the end of the next chapter:
+
+```text
+What is the exact command that starts an interactive chat session with Hermes
+on this machine? Show me `hermes --help` output, tell me which subcommand it
+is, and then run it once so I can see what the prompt looks like. Do not
+guess — if it is not obvious from the help text, say so.
+```
+
+✅ **Done when** you can open that session from a terminal on the Mac, type a trivial question, and get an answer back. **Write the command on the same page as your Tailscale IP.** It is the one you will type most often for as long as you run this.
+
+If you cannot get an interactive session, stop here. Every prompt in this guide from document 02 onward goes into it, and there is no way around that.
 
 ---
 

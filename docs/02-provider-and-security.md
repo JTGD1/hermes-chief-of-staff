@@ -20,7 +20,7 @@ By the end of this document the agent talks to a model provider through a spendi
 4. **👤** **Privacy settings, before any sensitive use.** In the OpenRouter web console these live under *Settings → Privacy*. Two things to turn **off**: permission to train on your prompts, and prompt logging/publishing. The exact toggle labels move between releases, so go by what they do rather than by name — if a switch would let anyone but you see your prompts, it should be off.
 
    For genuinely sensitive material there is also **Zero Data Retention**, which restricts routing to providers that do not store requests at all. It is a real control and it has real costs: fewer models available, and it can disable prompt caching, which makes everything more expensive. Turn it on, send one test message, and check both that your default model still answers and what it cost — before you rely on it.
-5. **🔍 ASK, THEN TYPE — put the API key in by hand.** This is the step every guide skips, so here is the whole of it. Three windows are involved and they matter (see [conventions](../README.md#before-you-start-six-conventions)).
+5. **🔍 ASK, THEN TYPE — put the API key in by hand.** This is the step every guide skips, so here is the whole of it. Three windows are involved and they matter (see [conventions](01-foundation.md#conventions-read-these-once)).
 
    **(A) — ask your coding agent for the shape, not the secret.** It knows where its own config lives; you do not, and it varies by install. Paste this into your coding agent:
 
@@ -91,9 +91,10 @@ answered.
 The key's own limits are a different endpoint from the balance, and it is the one to watch:
 
 ```bash
-# (B) a plain terminal. This prints no secret, but it needs one — paste your key
-# in place of the placeholder rather than setting a variable you will forget about.
-curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer <your-api-key>"
+# (B) a plain terminal. Read the key from a prompt rather than typing it into the
+# command line — an argument would land in your shell history, which is the same
+# reason the keychain command below reads from a prompt too.
+read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $KEY"; unset KEY
 ```
 
 ✅ **Done when** you get a JSON object describing the key — its usage, and any limit set on it. If you get `{"error":...}` with a 401, the header is wrong or you left the placeholder in. That returns the key's usage and any rate/spend limit applied to it. Put this check — a real call, not a stored number — into the health monitor in [resilience](09-resilience.md), so a cap you forgot about surfaces as an alert rather than as a morning with no briefing.
@@ -135,7 +136,7 @@ curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer <your-api-key
 
    ⚠️ Adding `-w` to that command prints your key in cleartext to the screen, into terminal scrollback — and into the model's context if you happen to be in a window your agent is driving. There is no reason to ever need it.
 
-   Now nothing on disk holds the secret. What goes in the config is a *reference*, and how your harness expresses that is the one thing you need to ask about — 🤖 *"Does this harness support resolving a config value from the macOS keychain or from a shell command at startup? If yes, show me the exact config syntax. If no, tell me plainly and show me how it expects an environment variable instead."* If the answer is no, the launch wrapper reads the keychain and exports the variable, and the secret still never touches a file.
+   **Then go back and blank the config line you filled in during Part D step 5**, or you have the key in two places and only one of them is protected — `nano` the file, clear the value between the quotes, save. Only once that line is empty is it true that nothing on disk holds the secret. What goes in the config is a *reference*, and how your harness expresses that is the one thing you need to ask about — 🤖 *"Does this harness support resolving a config value from the macOS keychain or from a shell command at startup? If yes, show me the exact config syntax. If no, tell me plainly and show me how it expects an environment variable instead."* If the answer is no, the launch wrapper reads the keychain and exports the variable, and the secret still never touches a file.
 
    A password-manager service account (1Password, Bitwarden Secrets Manager) is the same pattern with better auditing and a paid tier. Worth it if you will have many secrets; the keychain is enough to start.
 

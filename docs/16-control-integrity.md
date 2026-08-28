@@ -28,7 +28,7 @@ One file listing every restriction that is actually doing safety work: what it i
 
 A broad capability is not a restriction. If a job holds a general shell, recording its toolset tells you nothing about what it can reach. Record the mechanism that would actually stop the bad outcome, and if there isn't one, the honest entry is *"not currently controlled."*
 
-**Check against live configuration, never against the registry's own claim.** A registry that validates itself is a document, not a control. Every check reads the running system fresh and compares.
+**Check against live configuration, never against the registry's own claim.** A registry that validates itself proves only that it is internally consistent. Every check reads the running system fresh and compares.
 
 **Make a missing entry the alarm.** A registry listing what it covers will drift the first time someone adds something and forgets to register it — and silent under-coverage is the failure mode you are building this to prevent. So build the checker to **enumerate what exists and require an entry for each**. A new job or a new profile that nobody registered should fail the check loudly, not pass by absence.
 
@@ -96,7 +96,7 @@ Three things generalise:
 - **A path with no agent in it has no agent-level controls.** Anything that bypasses the model to act directly — a script, a webhook, a scheduled shell job — bypasses everything you enforce at the model's boundary along with it. These paths are easy to forget precisely because they are the reliable ones.
 - **Enumerating the assets found it; enumerating the controls never would have.** Listing what could be reached, and only then asking what stops each one, is the direction that surfaces this. The reverse direction — listing controls and confirming they work — confirms a true fact about an irrelevant control.
 
-The two dormant sessions were closed immediately — nothing referenced them, so it cost nothing, and the audit's first return was simply deleting two of the five things it had found. The finding worth keeping is the shape: **"we have per-job scoping" was a true sentence that answered a question nobody had asked.**
+The two dormant sessions were closed immediately — nothing referenced them, so it cost nothing, and the audit's first return was deleting two of the five things it found.
 
 **One design trap, found while specifying the replacement.** An allowlist at the navigation layer blocks the agent from reaching transacting sites. But the standing approval rule exists precisely so that *when you say yes*, the thing can proceed — and a control that blocks the approved path too is not a control, it is an outage with good intentions. So the allowlist needs a bypass, and the bypass is the whole design.
 
