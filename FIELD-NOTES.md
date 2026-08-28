@@ -28,37 +28,7 @@ Everything in [`skeletons/`](skeletons/) is illustrative. It carries the decisio
 
 ## What it actually looks like
 
-Four real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered.
-
-### The morning briefing
-
-Arrives by text at 06:02, unprompted.
-
-> 🚪 **LEAVING THE HOUSE**
-> Cloudy, 68.9°F now, high 81°F / low 69°F.
-> Rain: 22% chance - no umbrella needed.
-> UV: 6.7 - sunscreen for the kids, yes.
-> Kit: light layers, no rain gear required - warm bright day building through the afternoon.
-> Kids' kit: sunscreen on [child] and [child] before you head out, [baby] in the shade during peak UV (midday-3pm).
->
-> 📅 **TODAY**
-> • 10:00 Plumber
-> • 15:00 [childcare] helping!
-> • 17:15 [partner] + me pick up kids!
->
-> 🎯 **PRIORITIES**
-> 1. Reply to [contractor] on [renovation project] - he's explicitly pushed it to the top of the inbox, which means a reno decision is stalling on you and [partner]. Answer today to keep the timeline moving.
-> 2. Lock down plumber access at 10am before the day compresses - [childcare] arrives at 3pm and the kids pickup is 17:15, so get someone confirmed home for the plumber now rather than scrambling later.
->
-> 📬 **INBOX**
-> • [contractor] ([project ref]) — reno decision needed; he's flagged it to the top of the inbox chasing a response from you and [partner].
-> • [the agent] (Time Machine setup, review copy) — encrypted external drive backup plan awaiting your review/approval before it's actioned.
->
-> 🌐 **FROM YOUR BRIEFING LIST — BREAKING / TIME-SENSITIVE**
-> • @WSJmarkets — L3Harris shares dropped on its CEO's abrupt exit, but WSJ calls the dip a buying opportunity given the company's role rebuilding the US missile supply chain *(link)*
-> • @WSJmarkets — Global bond yields are climbing into Fed Chair Warsh's speech today; the 10-year Bund just hit a 15-year high *(link)*
-
-Three things there weren't asked for. Priority 2 isn't on the calendar — it's the agent noticing the day compresses around the plumber and saying so at 06:02 rather than 09:55. "He's pushed it to the top of the inbox, which means a decision is stalling on you" is inference from *how* the mail arrived, not what it said. And the second inbox item is the agent's own backup proposal, sitting in its own approval queue, unactioned.
+Three real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered. The **morning briefing** — the one that arrives at 06:02 unprompted — is in the [README](README.md#what-it-does), because it is the clearest single answer to what this thing is for.
 
 ### The approval gate, holding
 
@@ -153,13 +123,7 @@ Two things worth taking from it. The structural control — a least-privilege ac
 
 ## On cost
 
-Roughly **$50 in a quiet week**, and a few hundred in a week of heavy building. The build is largely done now, so I expect to sit near the lower figure and for it to drift down as model prices fall and cheaper models start clearing the bar I set for what may see this data.
-
-Three things I got wrong before checking the actual usage data:
-
-- **I assumed the automations dominated.** Interactive conversation cost about twice everything scheduled put together. The scheduled jobs are the floor, not the bulk.
-- **Two jobs polling too fast were two thirds of all scheduled spend.** A dish reminder on a fifteen-minute poll against something that changes fortnightly; a memo writer on a five-minute poll against something that changes every couple of days. Both worked perfectly the whole time. Nobody audits the schedule of a job that works.
-- **Always-loaded context is a tax on every call, forever.** An audit found roughly 85% of that file was narrow, procedural or duplicated elsewhere, and paid for on every single call.
+The numbers, and the three things I got wrong before checking them, are in the [README](README.md#what-it-costs-and-how-long-it-takes). The short version: roughly $50 in a quiet week; I had guessed about a fifth of that; conversation costs more than every scheduled job combined; and two jobs polling far faster than the world they watched were two thirds of all scheduled spend.
 
 Go and read your provider's usage export in week one, not month two.
 

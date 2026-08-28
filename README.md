@@ -6,7 +6,7 @@ The official quickstart gets an agent running. This covers the harder part: appr
 
 It is a **pattern guide and set of worked examples** — not a turnkey installer, not maintained software, not an independently audited security system. The implementation is Hermes-specific. Most of the operating principles are not.
 
-**The setup instructions are the cheap half.** The expensive half — the part that took several outages and a lot of wrong answers to learn — is [LESSONS.md](LESSONS.md). If you read one file, read that one.
+**The setup instructions are the cheap half.** The expensive half — the part that took several outages and a lot of wrong answers to learn — is [LESSONS.md](LESSONS.md). If you are here to build one of these, read that one first. If you are here to work out whether any of this is real, keep reading: the next screen is a briefing it sent me this morning.
 
 > **Last tested:** August 2026 · **Environment:** Mac mini (Apple silicon) · macOS 26 · Hermes Agent 0.20 · BlueBubbles 1.9 · OpenRouter
 >
@@ -54,8 +54,9 @@ Not world-changing. But exactly the kind of small, meaningful thing that quietly
 
 | If you are… | Start here |
 |---|---|
-| Curious what a personal AI chief of staff actually does | [What it does](#what-it-does), then [FIELD-NOTES](FIELD-NOTES.md) |
+| Curious what one actually does | [What it does](#what-it-does) — a real briefing, then what it cost |
 | Ready to build one | [Foundation](docs/01-foundation.md), then follow the **Next** block at the end of each document |
+| Sceptical that any of this is real | [FIELD-NOTES](FIELD-NOTES.md) — what is live vs. only a pattern, and four failures with numbers |
 | An engineer or security reviewer | [LESSONS](LESSONS.md), [testing](docs/10-testing.md), [untrusted input](docs/12-untrusted-input.md), [control integrity](docs/16-control-integrity.md) |
 | Here for the operating principles only | [LESSONS.md](LESSONS.md) — it stands alone |
 
@@ -63,11 +64,43 @@ Not world-changing. But exactly the kind of small, meaningful thing that quietly
 
 ## What it does
 
-Concretely, on a normal morning:
+This arrives by text at 06:02, unprompted, every day. Names of family, household and contractors are replaced with role labels; nothing else is altered.
 
-At 07:00 an agent running on a Mac mini in my flat reads my calendar, scans overnight mail for the few things that actually need a decision, pulls the reasoning behind a decision I had forgotten making, because today's meeting turns on it, and texts me a briefing. Through the day I message it like a person. It drafts, it looks things up, it runs jobs on a schedule, it tells me when something is wrong. Actions with consequences either sit behind an explicit approval or are structurally unavailable to the job that would perform them.
+> 🚪 **LEAVING THE HOUSE**
+> Cloudy, 68.9°F now, high 81°F / low 69°F.
+> Rain: 22% chance - no umbrella needed.
+> UV: 6.7 - sunscreen for the kids, yes.
+> Kit: light layers, no rain gear required - warm bright day building through the afternoon.
+> Kids' kit: sunscreen on [child] and [child] before you head out, [baby] in the shade during peak UV (midday-3pm).
+>
+> 📅 **TODAY**
+> • 10:00 Plumber
+> • 15:00 [childcare] helping!
+> • 17:15 [partner] + me pick up kids!
+>
+> 🎯 **PRIORITIES**
+> 1. Reply to [contractor] on [renovation project] - he's explicitly pushed it to the top of the inbox, which means a reno decision is stalling on you and [partner]. Answer today to keep the timeline moving.
+> 2. Lock down plumber access at 10am before the day compresses - [childcare] arrives at 3pm and the kids pickup is 17:15, so get someone confirmed home for the plumber now rather than scrambling later.
+>
+> 📬 **INBOX**
+> • [contractor] ([project ref]) — reno decision needed; he's flagged it to the top of the inbox chasing a response from you and [partner].
+> • [the agent] (Time Machine setup, review copy) — encrypted external drive backup plan awaiting your review/approval before it's actioned.
+>
+> 🌐 **FROM YOUR BRIEFING LIST — BREAKING / TIME-SENSITIVE**
+> • @WSJmarkets — L3Harris shares dropped on its CEO's abrupt exit, but WSJ calls the dip a buying opportunity given the company's role rebuilding the US missile supply chain *(link)*
+> • @WSJmarkets — Global bond yields are climbing into Fed Chair Warsh's speech today; the 10-year Bund just hit a 15-year high *(link)*
 
-What you end up with, if you build it:
+Three things there weren't asked for, and they are the reason this is worth building rather than buying.
+
+**Priority 2 isn't on the calendar.** It is the agent reading three separate entries, noticing the day compresses around the plumber, and saying so at 06:02 rather than at 09:55. Listing a calendar is easy. Noticing what a calendar implies is the job.
+
+**"He's pushed it to the top of the inbox, which means a decision is stalling on you"** is inference from *how* the mail arrived, not from what it said.
+
+**The second inbox item is the agent's own proposal** — a backup plan it wrote — sitting in its own approval queue, unactioned. It tells me what it wants to do and then waits.
+
+Through the day I message it like a person: it drafts, looks things up, runs jobs on a schedule, and tells me when something is wrong. Anything consequential is either held for approval or structurally unavailable to the job that would do it.
+
+**What you end up with, if you build it:**
 
 - An agent running 24/7 on a dedicated machine, reachable by text message from anywhere.
 - A memory architecture separating identity, working context, and a searchable decision journal — so it knows *why* you chose something six months ago, not just what.
@@ -76,7 +109,7 @@ What you end up with, if you build it:
 - A resilience layer: health monitoring, backups verified off-machine, and an external alarm for when the box goes dark.
 - A test suite guarding all of it.
 
-[FIELD-NOTES.md](FIELD-NOTES.md) has what is actually live in my own system versus what is only a pattern here, plus write-ups of four real failures and one control working exactly as designed.
+[FIELD-NOTES.md](FIELD-NOTES.md) has three more real exchanges — including a screenshot of the approval gate refusing to complete a purchase — plus what is actually live versus only a pattern here, four failures written up honestly, and what it costs.
 
 ---
 
