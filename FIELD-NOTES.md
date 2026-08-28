@@ -56,17 +56,29 @@ So a behavioural control held, not a structural one — in a guide that argues r
 
 Note what it did *not* do: it did not claim the order was placed, and it did not summarise the cart from memory.
 
-### Booking a table, with an opinion
+### A table, from a voice note on a watch
 
-> **Me:** Can you give me suggestions for dinner for three people on Tuesday, September 22, ideally somewhere cool that I'd like to go and that won't…
->
+This one started as a voice note dictated into my watch while walking. Roughly: *dinner Tuesday the 22nd, table for four, somewhere cool I'd actually want to go — and screen out anywhere with fussy reservation policies or a card deposit taken at booking. Might drop to two on the day, so nothing that punishes that.*
+
+Those last two clauses are the ones no booking site accepts. They are also the ones that decide the answer.
+
 > **Agent:** Two real Sept 22 hits at 8pm ± 30min, both flexible for a same-day drop to 2:
 >
 > **Crown Shy** (70 Pine St, FiDi) — 7:30, 7:45, 8:00, 8:15, 8:30, 8:45, 9:00pm all open, Dining Room. Straightforward to shrink to 2 people day-of since it's Dining Room seating, not a fixed setup. Infatuation's honest take, though: they've cooled on it since 2022 — call it "reliable but no longer exciting, a solid utility spot when you're near [neighbourhood]," Good tier (7-ish). Not really "cool" by their own read anymore, just dependable.
 >
 > **Bar Bianchi** (5 Ave A, East Village) — 7:00 through 9:30pm wide open, Dining Room or Patio. This one's genuinely on-vibe for "cool": Infatuation calls it a convincing "Milanese piazza" scene, buzzy, good spritzes, Italian small plates + pasta + veal Milanese. Unrated by Infatuation (they only score full-meal spots and this reads more scene-forward), but it's the more interesting of the two and reads as easy to adjust to 2 people.
 
-"Two *real* hits" is the part that matters — it queried the booking platforms with the actual date and party size rather than leaving me to discover the places were full. And it volunteered the review source's *negative* drift on the first option instead of selling me what I'd asked for.
+Four things are happening there, and only the first is the one people expect.
+
+**It checked real availability.** "Two *real* hits" — it queried the booking platforms with the actual date and party size, rather than recommending places and leaving me to discover they were full.
+
+**It applied constraints the platforms have no field for.** Card deposit at booking, party-size flexibility on the day. Filtering on those is normally thirty minutes of opening tabs and reading cancellation policies.
+
+**It knows where I like to eat and why**, because it can see my saved places across the booking platforms I already use. That is the same trick as the wine profile: the preference lives in accumulated history rather than in the sentence I dictated.
+
+**And it argued with me.** Infatuation had cooled on the first option since 2022, so it said so — *"not really cool by their own read anymore, just dependable"* — instead of selling me the thing I had asked for. An assistant that only agrees is a search box with manners.
+
+Thirty minutes, replaced by talking to my wrist on a pavement.
 
 ### Bedtime facts, because I ran out
 
