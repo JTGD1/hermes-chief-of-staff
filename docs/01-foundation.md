@@ -21,8 +21,9 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
 *Every step is tagged:*
 
-- **👤 YOU** — physical, GUI, or security steps an agent cannot (or must never) do for you: first boot, System Settings toggles, Recovery-mode commands, QR/pairing, browser OAuth consent, and anything touching a secret. These are spelled out in detail, because nobody does them for you.
-- **🤖 DELEGATE** — mechanical build steps. Paste the section — and the ready-made prompt where one is given — to your agent, let it work, and **review before you approve anything consequential.** The later documents are all 🤖; the [prompts](../prompts/README.md) are your paste-ready set for the "brain."
+- **👤 YOU** — physical or GUI steps an agent cannot do for you: first boot, System Settings toggles, browser consent screens, pairing. Menu paths are given, because nobody clicks them for you.
+- **🤖 DELEGATE** — mechanical build steps. Paste the section, and the ready-made prompt where one is given, to your agent — then **review before approving anything consequential.**
+- **🔍 ASK, THEN TYPE** — the agent finds it, *you* enter it. Everything involving a secret is this. Your agent can tell you the exact file, key name and format **without ever seeing the value**; you type the value yourself in a shell it is not watching. The guide gives you the question to ask.
 
 *The habit that matters most:* **verify, don't assume** — of your agent as much as of the system. When it says "done," make it *show* you the confirmation (see [lessons](../LESSONS.md)). A capable agent will occasionally do the wrong thing confidently; the gotchas in this guide are how you catch it. And run the build one gate at a time — have your agent stop and show you before each consequential action, rather than turning it loose on the whole guide.
 
@@ -49,8 +50,19 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 2. **Create two accounts** — *System Settings → Users & Groups → Add Account…* (click the padlock and authenticate first):
    - An **Administrator** account (you — management, installs, system settings).
    - A **Standard** (non-admin) account for the agent (call it e.g. `agent`). This is the account the agent runs under; a Standard account cannot install system software or change security settings — that's the point. Confirm it lists as "Standard," not "Admin."
-3. **Auto-login** the agent account on boot, so the agent process comes back up unattended after a power cut. ⚠️ **This conflicts with FileVault — read step 5 before setting it.**
-4. **Energy settings:** never sleep, restart automatically after a power failure, and (on Apple Silicon) disable "hard disk sleep." A chief-of-staff that naps is useless.
+3. **Auto-login** the agent account on boot, so the agent process comes back up unattended after a power cut. *System Settings → Users & Groups → Automatically log in as… → pick the agent account.* You will be asked for that account's password. ⚠️ **If the option is greyed out, FileVault is already on** — the two cannot coexist. Read step 5 before going further.
+4. **Energy settings:** never sleep, wake after a power cut, and no disk sleep. A chief-of-staff that naps is useless.
+
+   Some of this is in *System Settings → Energy* (Mac mini) or *Battery → Options* (laptop), but the panel differs by model and **"disable hard disk sleep" is not a checkbox on Apple silicon at all** — you will hunt for a control that does not exist. Set all three from a shell instead, as your **admin** account:
+
+   ```bash
+   sudo pmset -a sleep 0          # never sleep
+   sudo pmset -a disksleep 0      # never spin down / idle the disk
+   sudo pmset -a autorestart 1    # come back automatically after a power failure
+   pmset -g                       # read it back and confirm
+   ```
+
+   `pmset -g` is the verification step, not a formality — `autorestart` is silently unsupported on some models, and you want to know that now rather than after an outage.
 5. **Disk encryption (FileVault) — an unavoidable trade-off, and the guide will not pretend otherwise.**
 
    **macOS disables automatic login when FileVault is on.** That much has always been true and still is. After a power cut the machine boots to the pre-boot unlock screen and stays there until the volume is unlocked - no launchd, no agent, no health monitor.
@@ -71,6 +83,8 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
    **If the machine lives somewhere physically secure and you value uptime above all**, FileVault OFF plus auto-login is still defensible - but be honest about what the disk holds: the conversation store, saved credentials, authenticated sessions, and every record the agent has pulled down. Whoever takes the box gets all of it, plus a working identity that can act as your agent.
 
    **If it holds anything you would not hand to whoever takes the box**, turn FileVault on. On a supported configuration with remote unlock tested, the cost is now small. On an older machine, or one you can only reach over a VPN, the cost is a genuine outage of indefinite length - pair it with a UPS, which removes most unplanned reboots in the first place.
+
+   **To turn it on:** *System Settings → Privacy & Security → FileVault → Turn On.* You will be offered a choice between **letting your iCloud account unlock the disk** and **a local recovery key**. Treat that as a real decision rather than a dialog to dismiss: iCloud recovery means whoever controls that Apple ID can decrypt this machine; a local key means if you lose the key and the password, the data is gone permanently. For a box holding your correspondence and credentials, most people want the local key, stored in a password manager on a *different* device.
 
    One more thing worth settling here: **encrypting your backups while the source volume is plaintext protects very little.** If you are buying an encrypted backup drive, make this decision first, or you are locking the copy and leaving the original open.
 
@@ -112,8 +126,22 @@ A fresh Mac has no developer tools. Installing them — Xcode command-line tools
 
 1. Install the Xcode command-line tools (`xcode-select --install`).
 2. Install Homebrew, following the prompts — including the line it prints at the end about adding itself to your shell profile.
-3. **Make Homebrew usable by the Standard account.** On Apple Silicon it installs to `/opt/homebrew`, which is readable by all users, but the agent account's shell will not have it on PATH. Add it to the agent's profile, or the agent will report perfectly reasonable "command not found" errors for things you know are installed.
-4. Install anything needing admin now: `mosh` if you want it, `tmux`, and any system-level dependency your harness lists.
+3. **Make Homebrew usable by the Standard account.** On Apple silicon it installs to `/opt/homebrew`, readable by everyone — but the agent account's shell will not have it on `PATH`, so the agent will report perfectly reasonable "command not found" errors for things you know are installed.
+
+   The fix is one line in the agent account's shell profile. **Do it while logged in as the agent account**, not by editing another user's home directory as admin — that route leaves a root-owned file in their home and produces a second, more confusing failure:
+
+   ```bash
+   # logged in AS THE AGENT ACCOUNT (fast-user-switch, or ssh in)
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+   source ~/.zprofile
+   which brew        # must print /opt/homebrew/bin/brew
+   ```
+
+   macOS uses zsh by default, so `~/.zprofile` is the right file. If `which brew` prints nothing, the line did not take — check you are in the agent account with `whoami` before doing anything else.
+
+4. Install anything needing admin now: `tmux`, `mosh` if you want it, and your harness's system-level dependencies.
+
+   **You cannot know what those are from this guide** — they are whatever the Hermes install documentation lists for macOS, and they change. Open [the Hermes Agent repository](https://github.com/NousResearch/hermes-agent) and read its install requirements *now*, as admin, rather than discovering them by failing later as the Standard account. That failure is precisely the collision this section exists to prevent, and it is much harder to diagnose than to avoid.
 
 Then switch to the Standard agent account for everything below. The rule of thumb: **admin installs the tools, the Standard account installs and runs the agent.** When something fails with a permissions error during the build, that is the question to ask first — which account is this running as?
 

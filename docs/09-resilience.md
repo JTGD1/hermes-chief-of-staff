@@ -2,7 +2,7 @@
 
 By the end of this document silent failures become loud, your agent's accumulated memory exists somewhere other than the box it lives on, and a resource leak gets caught before it takes everything down at once.
 
-**🤖 DELEGATE the builds** — the [reference skeletons](../skeletons/README.md) and the resilience prompts ([7](../prompts/07-resilience.md), [8](../prompts/08-resource-hygiene.md)) do the work. **👤 YOU** first create the two external things they depend on: a dead-man's-switch / uptime endpoint (M1) and the private backup remote (M2). Hand your agent those URLs as config — but if the heartbeat URL is itself a write-secret, put it in the secret store by hand, not into the chat.
+**🤖 DELEGATE the builds** — the [reference skeletons](../skeletons/README.md) and the resilience prompts ([7](../prompts/07-resilience.md), [8](../prompts/08-resource-hygiene.md)) do the work. **👤 YOU** first create the two external things they depend on: a dead-man's-switch endpoint (M1, set up below) and the private backup remote (M2, set up below). Hand your agent those URLs as config — but if the heartbeat URL is itself a write-secret, put it in the secret store by hand, not into the chat.
 
 ---
 
@@ -32,6 +32,21 @@ Build **one deterministic health monitor** — a script, **no LLM in the health 
 
 **Who watches the watcher:** if you add *auto-healers* (e.g. a watchdog that restarts a hung gateway), monitor that the healers themselves ran recently — a dead auto-healer is another silent failure. And keep **detection separate from recovery**: the monitor's job is to *report* ("X was down, auto-healed at 06:12" vs "X is down, needs you"); healing is a separate mechanism.
 
+#### Setting up the dead-man's switch, once, before you build the monitor
+
+This is a 👤 prerequisite the monitor cannot create for itself, and it takes about five minutes.
+
+A dead-man's switch is **not** an ordinary uptime monitor. An uptime monitor calls your machine and alerts when it cannot reach it — useless here, because a home Mac is not reachable from the internet. A dead-man's switch inverts it: **your machine calls out on a schedule, and the absence of that call is the alarm.** That inversion is the whole point, and it is why this survives the failure it exists to report.
+
+[Healthchecks.io](https://healthchecks.io) has a free tier that does exactly this; Cronitor and Better Stack are equivalents. Using Healthchecks as the worked example:
+
+1. Sign up, create a check, and name it something you will recognise at 3am.
+2. Set the **period** to how often your monitor runs, and the **grace time** to how long you will tolerate silence before being told. If the monitor runs every 15 minutes, a period of 15 minutes and a grace of 20–30 minutes is sane: long enough to survive one missed run and a slow network, short enough to matter.
+3. Set where its alerts go — **and make it an address that is not on the machine being monitored.** Your personal email is right. The agent's own mailbox is not.
+4. Copy the **ping URL** it gives you. That URL is a write credential: anyone holding it can silence your alarm. Treat it as a secret and put it in the store, not in the chat ([security hardening](02-provider-and-security.md)).
+
+**Then test it by not doing anything.** Ping the URL once by hand (`curl -fsS <ping-url>`) and confirm the check goes green. Then leave it alone past the grace window and confirm you actually get the alert. An untested alarm is an assumption — and this specific one is the single thing standing between "the box died" and "I found out on Thursday."
+
 Reference implementation: [`health_digest.py`](../skeletons/health_digest.py).
 
 ### M2 — Back it up, and verify it landed *off the machine*
@@ -44,10 +59,101 @@ Your agent's entire value is its accumulated **memory, vault, decision journal, 
 
 Then close the loop: put **backup freshness in the health monitor** (M1), so a backup that's been quietly failing is caught within a day — not discovered the moment you actually need to restore.
 
-**Two prerequisites the script assumes and does not create.** Both bite on first run, both look like bugs:
+#### Setting it up, once, by hand
 
-- **A git identity on the machine.** A fresh macOS account has no `user.name` or `user.email` configured, so the first automated commit fails with a message about identity that a cron job will simply swallow. Set them for the agent account before you schedule anything.
-- **A provisioned private remote with working non-interactive auth.** Create the repository — **private**, and confirm it is private — then set up a deploy key or token that works without a password prompt. A cron job cannot answer a passphrase prompt; it will hang or fail silently depending on your setup. Test the push by hand, as the agent user, before the schedule exists.
+Everything above assumes a git repository and a working remote. **Neither exists yet** — nothing earlier in this guide created them, and the backup script will not create them for you. Do this as the **agent account**, on the machine.
+
+**1. Ask your agent what belongs in the repo.** You do not want the whole home directory, and you definitely do not want caches or a virtual environment:
+
+```text
+List the exact directories and files that hold this agent's durable state —
+memory, vault, decision journal, skills, job definitions, config. Separately
+list anything in or near them that must NOT be backed up: caches, virtual
+environments, logs, and anything holding a credential. Give me both lists as
+paths. Do not create or modify anything.
+```
+
+**2. Create the repository and the ignore file.**
+
+```bash
+cd <the state directory it named>
+git init -b main
+printf '%s\n' '.env' '*.log' '__pycache__/' '.venv/' > .gitignore   # plus anything from its second list
+git add -A && git status --short      # READ THIS. Anything here you did not expect, stop and fix .gitignore first.
+```
+
+That `git status` is not a formality — it is the last cheap moment to notice a credential before it becomes a commit.
+
+**3. Set a git identity.** A fresh macOS account has none, so the first *automated* commit fails with an identity error that a scheduled job will simply swallow:
+
+```bash
+git config user.name  "agent"
+git config user.email "agent@localhost"   # local-only; never published
+```
+
+**4. Create the remote — private — and give the machine its own key.** Use a **deploy key**: an SSH key granting access to this one repository, rather than a token that carries your whole account.
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/agent_backup -N ""   # -N "" = no passphrase, deliberately
+cat ~/.ssh/agent_backup.pub                          # copy this
+```
+
+The empty passphrase is the point: **a scheduled job cannot answer a passphrase prompt.** It will hang, or fail in a way that looks like a network error. The key is protected by file permissions and by being useless anywhere except this one repo.
+
+Now, in your git host's web UI: create a **private** repository, open its settings, find **Deploy keys**, add the public key you just copied, and **tick write access** — a read-only deploy key produces a push failure that reads like an auth bug. Confirm the repo shows as private before you continue.
+
+**5. Tell SSH to use that key for that host, then wire up the remote.**
+
+```bash
+cat >> ~/.ssh/config <<'EOF'
+Host github.com-agentbackup
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/agent_backup
+  IdentitiesOnly yes
+EOF
+chmod 600 ~/.ssh/config
+
+git remote add origin git@github.com-agentbackup:<your-account>/<your-repo>.git
+git commit -m "initial state backup"
+git push -u origin main
+```
+
+**6. Prove it is non-interactive.** The push above may have used an agent or a cached credential. The scheduled job will have neither, so test the way cron will run it:
+
+```bash
+env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/local/bin git -C <state dir> ls-remote origin
+```
+
+If that prints refs without prompting, the schedule will work. If it prompts or hangs, fix it **now** — this exact failure is invisible once it is inside a cron job.
+
+#### The secret scanner that actually blocks a push
+
+The bullet above says "scan for secrets before every push, and fail on a hit." Here is the mechanism.
+
+**Do not write your own patterns as your only layer.** A hand-rolled regex set catches the shapes you thought of, and provider key formats change without telling you. Use a maintained scanner as the gate:
+
+```bash
+brew install gitleaks
+gitleaks detect --source . --no-banner     # scan what is already committed — run this ONCE, now
+```
+
+If that finds something already in your history, stop and deal with it before pushing anywhere: the credential must be **rotated**, not just deleted, because a commit that reached any remote must be treated as public.
+
+Then make it block automatically, as a pre-push hook:
+
+```bash
+cat > .git/hooks/pre-push <<'EOF'
+#!/bin/sh
+gitleaks protect --staged --no-banner || {
+  echo "ALERT: secret-shaped content detected — push REFUSED." >&2
+  exit 1
+}
+EOF
+chmod +x .git/hooks/pre-push
+```
+
+Two things to know. `.git/hooks/` is **not** version-controlled, so this does not travel with a clone and must be recreated if you move the repo — worth a line in your own notes. And **verify the hook fires**: put a fake key-shaped string in a scratch file, commit it, attempt a push, and confirm the push is refused. A gate you have only read is not a gate. Then delete the scratch file.
 
 Reference implementation: [`backup.py`](../skeletons/backup.py).
 
@@ -55,7 +161,15 @@ Reference implementation: [`backup.py`](../skeletons/backup.py).
 
 A 24/7 process leaks — file descriptors, sockets, memory — and a long-lived interactive session accumulates until it hits an OS limit, at which point *every* operation starts failing at once (the classic symptom: sudden "too many open files" everywhere). Three defences:
 
-- **Raise the OS limits deliberately — and for the interactive session, not just the service.** The default file-descriptor ceiling is low. Raising it for the *background service* is easy to remember and easy to get wrong: a **tmux/terminal interactive session inherits the shell's limit, not the service's**, so it can hit the low ceiling and crash even though the daemon is fine. Raise it in *both* launch paths, and **verify it took inside a fresh interactive session** (`ulimit -n`), not just in the daemon.
+- **Raise the OS limits deliberately — and for the interactive session, not just the service.** The default file-descriptor ceiling is low. Raising it for the *background service* is easy to remember and easy to get wrong: a **tmux/terminal interactive session inherits the shell's limit, not the service's**, so it can hit the low ceiling and crash even though the daemon is fine. Raise it in *both* launch paths, and **verify it took inside a fresh interactive session**, not just in the daemon.
+
+  ```bash
+  ulimit -n            # what THIS shell has. macOS default is often 256.
+  ```
+
+  For the **launchd service**, the ceiling comes from the plist — `SoftResourceLimits` and `HardResourceLimits`, both with a `NumberOfFiles` key. If your harness generates its plist, the change belongs in the generator, or a "refresh if stale" step will silently strip it. For the **interactive path**, the process must raise its own soft limit at startup. Both, with the exact shapes, are in [`resource_limits.py`](../skeletons/resource_limits.py).
+
+  One ceiling you cannot exceed either way: `sysctl kern.maxfilesperproc` is the system-wide cap on any single process. Read it before choosing a number.
 
   > ⚠️ **The raise applies at process launch, and nothing outside the process can change it afterwards.** A resource limit is inherited when a process starts. The process can raise its own *soft* limit toward the hard ceiling it was given (that is exactly what Path B below does) — but nothing external can lift that ceiling, and a process that does not raise its own soft limit keeps the one it inherited, for its whole life. So a correct fix, verified in a fresh session, is *completely inert* on the long-running session it was written for — and stays inert until that session is restarted. Verify against a **freshly started process**, then make sure the incumbent actually gets restarted. See [lessons](../LESSONS.md#2-built-live-wired).
 - **A resource watchdog on a short interval.** The daily health digest is too slow to catch a leak that exhausts within a day. Add a lightweight check every few minutes — open-FD count (and memory) vs the ceiling — that **alerts and auto-recycles *before* the wall**, not after.
@@ -83,9 +197,20 @@ That has a second-order consequence worth spelling out. If you built the provena
 
 **Add the disk layer.** Whole-machine backup to an external drive covers disk failure, corruption and deletion, needs no key-custody design, and captures everything rather than one curated subset. Three requirements:
 
-- **Encrypt the destination.** It will sweep up your config file, your credentials and your authenticated sessions along with everything else. An unencrypted backup drive turns your backup into your exfiltration path.
-- **Verify it is running, not merely configured.** Check the destination is registered *and* that a real backup exists with a timestamp. Then check again days later and confirm the timestamp has **moved**. A newer timestamp is the only thing that distinguishes "running on schedule" from "ran once when I set it up."
-- **Feed its freshness into the health monitor.** A headless machine posts its "backup drive disconnected" notification to a screen nobody looks at. Without a check in M1, a backup that stopped a month ago is invisible right up until you need it.
+On macOS the built-in answer is **Time Machine**, and there is one ordering trap that will cost you an afternoon if you get it wrong.
+
+**Encrypt the destination — and decide this before the first backup.** The drive sweeps up your config file, your credentials and your authenticated sessions along with everything else; an unencrypted backup drive turns your backup into your exfiltration path. Encryption is chosen when the disk is **formatted**, and retrofitting it means erasing and starting over. So: plug the drive in, open *Disk Utility*, erase it as **APFS (Encrypted)**, set a strong password and store that password in your password manager — not on this machine. Only then add it in *System Settings → General → Time Machine → Add Backup Disk*.
+
+**Verify it is running, not merely configured** — and do it from a shell, because a headless box has no menu bar to glance at:
+
+```bash
+tmutil destinationinfo     # is a destination actually registered?
+tmutil latestbackup        # is there a real backup, and when?
+```
+
+Run `tmutil latestbackup` again a few days later. **A newer timestamp is the only thing that distinguishes "running on schedule" from "ran once when I set it up."**
+
+**Feed that freshness into the health monitor.** A headless machine posts its "backup drive disconnected" notification to a screen nobody looks at. Have M1 shell out to `tmutil latestbackup`, parse the date, and go RED past a threshold you choose. Without it, a backup that stopped a month ago is invisible right up until you need it.
 
 **Rehearse a restore.** A backup you have never restored from is a hypothesis. A file that was copied is not the same as a file that opens — a live database captured mid-write may be present and unusable. At minimum, run an integrity check against the copy *inside the backup*, not the live original. That is [testing](10-testing.md)'s rule applied to your last line of defence: test the mechanism, not a proxy for it.
 

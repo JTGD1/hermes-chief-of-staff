@@ -23,6 +23,18 @@ By the end of this document you can build scheduled jobs that cost near-nothing 
 - **Exception-only messaging.** A monitor that says "still fine" every 45 min trains you to ignore it. Define alert thresholds and emit a silence-signal (e.g. the literal string `[SILENT]`) when nothing crosses them.
 - **Stagger chained schedules by 10+ minutes** — same-minute firing can feed stage 2 *yesterday's* output.
 - **Load only the skills/toolsets each stage needs** — every loaded skill adds fixed token overhead to every call.
+**Writing a schedule.** Most harnesses take a standard five-field cron expression: `minute hour day-of-month month day-of-week`. Enough to copy:
+
+| | |
+|---|---|
+| `0 7 * * *` | 07:00 every day |
+| `0 7 * * 1-5` | 07:00 weekdays only |
+| `*/15 * * * *` | every 15 minutes |
+| `0 */4 * * *` | every 4 hours, on the hour |
+| `30 20 * * 0` | 20:30 on Sundays |
+
+Two things to check before you rely on one: **which timezone it is evaluated in** (UTC is a common default and will silently shift your morning briefing), and whether your harness uses cron syntax at all or its own format. Ask rather than assume — a job that fires at the wrong hour looks identical to a job that is broken.
+
 - **Never let a job create more jobs** — cron-creating-cron is a runaway risk; keep job creation human-in-the-loop.
 - **Report BUILT vs LIVE honestly** — a job that's been created and test-fired has *not* proven itself; don't call it "running" until it has fired autonomously on its own schedule at least once.
 - **Keep an expected-jobs registry.** List every scheduled job with its expected cadence, and have the health monitor ([resilience](09-resilience.md)) flag any that *stopped firing* — a cron that silently dies is invisible precisely because it produces nothing.

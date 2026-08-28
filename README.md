@@ -131,6 +131,12 @@ Worth fixing before anything else, because the words get used loosely everywhere
 | **mosh** | An SSH replacement that survives network changes and sleep |
 | **OAuth scopes** | The permissions a service grants an app. The trap in [05](docs/05-google-workspace.md) is that they are broader than their names suggest |
 | **Dead man's switch** | A monitor where *absence* of a signal is the alarm — the only construction that survives the machine going dark |
+| **Secret store** | Somewhere credentials live that is not a file in your repo. On macOS the built-in one is the **Keychain**, reachable from a shell with the `security` command |
+| **`.env`** | A plain text file of `KEY=value` lines that a program reads at startup. Convenient, and the single most common way a secret reaches a public git host |
+| **Deploy key** | An SSH key granting access to *one* repository rather than your whole account. What you use so a machine can push backups without holding your GitHub login |
+| **plist** | macOS's config file format, XML. A launchd service is defined by one |
+| **File descriptor** | A slot the OS gives a process for each open file, socket or pipe. There is a hard ceiling per process (`ulimit -n`), and hitting it breaks everything at once |
+| **CDP** | Chrome DevTools Protocol — how a program drives a real browser that is already running and already logged in |
 
 ---
 
@@ -219,8 +225,9 @@ Set a **hard spend cap on the API key** before you build anything (see [provider
 
 Every section is tagged for who does the work:
 
-- **👤 YOU** — clicks, consent screens, passwords, physical access, and every consequential decision.
+- **👤 YOU** — clicks, consent screens, physical access, and every consequential decision. Things an agent cannot do, or must never do.
 - **🤖 DELEGATE** — handed to a coding agent as a prompt. The guide supplies the prompt.
+- **🔍 ASK, THEN TYPE** — the agent finds it, *you* enter it. This is the category most guides miss, and it is where secrets live: your agent can tell you exactly which file, which key name and what format, **without ever seeing the value**. You then type the value yourself, in a shell it is not watching. Where a step is tagged this way, the guide supplies the question to ask.
 
 You need a terminal-based coding agent to drive this. That is a genuine prerequisite, not a nicety — the method is *you direct, it builds*, and without one you are hand-typing several hundred commands. See [foundation](docs/01-foundation.md).
 

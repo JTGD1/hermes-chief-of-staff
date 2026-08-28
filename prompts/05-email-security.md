@@ -2,7 +2,7 @@
 
 Locks down what the agent will act on when it reads a mailbox: trusted senders only, authenticity verified at the protocol level, no deletes, and no self-modification from an email.
 
-**🤖 DELEGATE — only if the agent will act on an email inbox.** Skip it if the agent only reads mail for briefings.
+**🤖 DELEGATE — as soon as the agent can read a mailbox at all, including for briefings.** Reading is where untrusted content enters the system; acting is only where it becomes expensive. Run it after OAuth works and before any automation touches live mail.
 
 ---
 

@@ -12,10 +12,26 @@ By the end of this document the agent can read your calendar and mail and draft 
 
 Connect the agent's Google access via OAuth. **Scope discipline here is critical — and counterintuitive.**
 
-1. **👤** In Google Cloud Console, create a project, enable the APIs you need (Gmail, Calendar, Drive, etc.), and create a **Desktop OAuth client**.
-2. **👤** Run the skill's setup; approve the consent in a browser; paste the returned code back.
+1. **👤 Google Cloud Console — about twenty clicks, and the console gets reorganised, so navigate by function rather than by remembering menu names.** The output you are working toward is a single downloaded JSON file.
 
-   **⚠️ Check the publishing status before you move on.** A Cloud Console app left in **Testing** expires its refresh tokens after **seven days**. Everything works all week and then dies quietly the following Monday — an authentication failure that looks exactly like the agent having stopped caring about your mail. Either move the app to **In production** (self-certification is enough for a personal project using your own account), or know that you are re-authenticating weekly forever. This is the single most common way a working Google integration silently stops.
+   1. Go to [console.cloud.google.com](https://console.cloud.google.com) signed in as **the agent's Google account**, not your personal one. Create a **new project** and name it something you will recognise.
+   2. **Enable each API you need, individually.** *APIs & Services → Library*, then search for and enable **Gmail API**, **Google Calendar API**, and **Google Drive API** if you want it. There is no bulk enable; miss one and it fails much later with a permission error that does not name the missing API clearly.
+   3. **Configure the consent screen** — the section covering your app's name, support email and audience. Set the user type to **External** (an ordinary Gmail account has no other option), fill the required fields, and **add the agent's own Google address as a test user**. Skipping the test-user step is the most common reason consent fails with an "access blocked" message that says nothing useful.
+   4. **Create the credential.** *APIs & Services → Credentials → Create Credentials → OAuth client ID → Application type: **Desktop app***.
+   5. **Download the JSON.** This file — usually named `client_secret_….json` — *is* the output of this whole step. It is a credential: keep it out of any repo, `chmod 600` it, and put it where your harness expects. Ask where that is rather than guessing: 🤖 *"Where does this harness expect the Google OAuth client JSON file to live? Give me the exact path and filename. Do not read the file."*
+
+2. **👤 Authorise it — and read the headless warning first.**
+
+   Run your harness's Google setup command (ask: 🤖 *"What is the exact command to run the Google/Gmail OAuth setup for this harness?"* — do not guess at a skill name). It will print a URL, you approve in a browser, and a code comes back.
+
+   **⚠️ The headless trap.** Your Mac has no screen and you are on it over SSH. A desktop OAuth flow normally opens a browser *on that machine* and catches the redirect on a loopback port there — neither of which works over SSH. Two ways through, in order of preference:
+
+   - **SSH port-forward the loopback callback.** Reconnect with `ssh -L 8080:127.0.0.1:8080 <agent-user>@<tailscale-ip>` (matching whatever port the flow prints), open the URL in your laptop's browser, and the redirect reaches the listener on the Mac through the tunnel. This is the clean answer and it is worth the extra reconnect.
+   - **Use the out-of-band flow if your harness offers one** — it prints a code on screen for you to paste back, no listener needed. Ask whether it does before assuming.
+
+   Whichever you use, **approve as the agent's Google account**, and expect an "unverified app" interstitial — click through *Advanced → Go to (your app)*. That warning is expected for a personal project and is not a sign you did something wrong.
+
+   **⚠️ Check the publishing status before you move on.** A Cloud Console app left in **Testing** expires its refresh tokens after **seven days**. Everything works all week and then dies quietly the following Monday — an authentication failure that looks exactly like the agent having stopped caring about your mail. Either move the app to **In production** — *APIs & Services → OAuth consent screen → **Publish app*** → confirm; self-certification is enough for a personal project using your own account — or know that you are re-authenticating weekly forever. This is the single most common way a working Google integration silently stops.
 3. **Use a dedicated agent Gmail as the *sending* identity.** The agent sends *from* `agent@…`, never as *you* from your personal address. Give **only the agent account** the `gmail.send` scope.
 
 **⚠️ The scope trap that will bite you — read this twice.** Gmail's `gmail.modify` scope is **send-capable**. "Read + drafts" (`gmail.modify`) is really "read + write + **send**." So *not* granting `gmail.send` does **not** make an account send-safe. There is also **no Gmail scope that allows drafting but not sending** — `gmail.compose` and `gmail.modify` both include send; `gmail.readonly` includes neither. Consequences:

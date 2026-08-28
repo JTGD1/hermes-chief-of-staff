@@ -91,7 +91,61 @@ The cheap fix is version control. If the artifacts it writes to live in a reposi
 
 ---
 
+## Build it
+
+🤖 **Delegate** — paste to your agent. The reasoning above is what makes this safe to run; do not lift the prompt out of the chapter.
+
+```text
+Build a two-stage gate between anything you judge to be true and anything that
+lands in durable memory. Report your plan before writing code.
+
+STAGE A — PROPOSE (model). Reviews recent sessions and proposes candidate
+facts. It must have NO write access to the memory files at all — not an
+instruction to write elsewhere, but structurally unable to reach them. Its
+only output is append-only lines in a staging file.
+
+Every candidate must carry: the target it wants to write to, the proposed
+text, and a PROVENANCE POINTER — session id, message id, and the verbatim
+quoted span it is drawn from.
+
+STAGE B — VERIFY AND COMMIT (deterministic code, no model). For each
+candidate, check that:
+  1. The cited session and message actually exist.
+  2. The quoted span is genuinely present in that message, byte-for-byte.
+  3. The target of the change appears in the same message as the
+     authorisation, or the one immediately before it — a pointer that resolves
+     to a real approval FOR SOMETHING ELSE is the failure that survives naive
+     checking.
+Anything failing any check is HELD, by name, in a queue I can read. Never
+auto-committed, never silently dropped.
+
+FAIL CLOSED. Verify every candidate BEFORE committing any of them. If
+anything raises mid-run, commit nothing, report FAIL CLOSED, and leave the
+staging file intact so the run is resumable.
+
+IDEMPOTENCY. A restart must not double-commit. Carry the (session, message,
+target) key in the committed record itself so the check reads from one source
+of truth, rather than adding a second store that can drift from the first.
+
+CONSTRAINT ARTIFACTS ARE OUT OF SCOPE. Knowledge files are a valid target.
+The files governing how you verify claims, when you must stop and ask me, and
+what you may not do are NOT — those are held for my review regardless of how
+good the proposed edit is.
+
+Then prove it, and I want the artifacts not the summary:
+  - Stage a fabricated candidate with a plausible-but-nonexistent pointer.
+    Show me it held BY NAME.
+  - Remove the gate, run the same candidate, and show me the fabricated fact
+    actually sitting in the target file. Restore the gate, show it gone.
+  - Crash the run mid-batch for real. Show me nothing partial was committed
+    and the staging file survived.
+```
+
+The reference shape is in [`provenance_gate.py`](../skeletons/provenance_gate.py) — read it alongside this, because it carries the two-phase control flow that makes "fail closed" true rather than claimed.
+
+---
+
 ## Next
-**Run now:** the prompt inline in this document.
+**Run now:** the prompt above — after reading the whole chapter, not instead of it.
 
 **Go to:** [12 — Untrusted input](12-untrusted-input.md) — prompt injection, handled structurally rather than by asking nicely.

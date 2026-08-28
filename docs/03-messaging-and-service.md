@@ -11,11 +11,30 @@ By the end of this document you can text the agent from your phone and get a rep
 **👤 YOU.** Apple ID sign-in, GUI permission grants, and typing the BlueBubbles password by hand — an agent can't do these, and must never handle the password. This is the fiddliest part; the gotchas below are where people get stuck.
 
 1. **Create a dedicated agent Apple ID** (using your spare email). Sign into **Messages** on the Mac with it — NOT your personal Apple ID. You and the agent will each text this one contact.
-2. **Install** [**BlueBubbles**](https://bluebubbles.app) **Server** on the Mac; grant it Full Disk Access + Accessibility.
+2. **Install** [**BlueBubbles**](https://bluebubbles.app) **Server** on the Mac, then grant it two macOS permissions. Neither is optional and neither is granted by the installer:
+
+   - *System Settings → Privacy & Security → **Full Disk Access*** → **+** → select BlueBubbles Server
+   - *System Settings → Privacy & Security → **Accessibility*** → **+** → select BlueBubbles Server
+
+   Two things that catch people. **The padlock needs admin credentials**, and you are working as the Standard agent account — you will be prompted for your admin username and password, which is expected. And **Full Disk Access only takes effect after the app is quit and relaunched**: grant it, quit BlueBubbles completely, start it again. Skipping the relaunch produces a server that runs and sees no messages, which looks exactly like a configuration error.
+
+   **Its first-run wizard asks you to set a server password. Set one, write it down** — you will need it in step 4, and it is not recoverable from the UI later without resetting it.
 3. **Default path: do not enable the Private API.** Run the bridge on its standard send path and accept the reduced feature set. BlueBubbles exposes extra capability through a "Private API" that works by injecting code into Messages, and enabling it requires turning off two machine-wide macOS protections — see the advanced section below before you even consider it. **Stand the bridge up without it first.** For a text-in / text-out chief-of-staff this is usually enough, and you keep your security posture intact. If send reliability turns out to be genuinely unacceptable for your use after you've tested the round-trip (step 7), that is the point at which you make an informed decision — not before.
-4. **Connect Hermes to BlueBubbles** (`hermes gateway setup` → BlueBubbles → server URL + password). **Type the password by hand.** Copying from a styled source — a document, a web page, a rich-text field — can substitute smart quotes or other look-alike characters, and the resulting failure looks like a wrong password rather than a mangled one.
-5. **THE WEBHOOK GOTCHA:** if inbound messages are detected but the round-trip is silent, (a) manually register the webhook in BlueBubbles, and (b) use `127.0.0.1`, **not** `localhost`, in the webhook URL — an IPv6/IPv4 mismatch (`::1` vs `127.0.0.1`) silently refuses the connection. **This exact failure can also come back later** if the gateway restarts without re-registering the webhook: inbound goes silently dead while outbound still works, so you *think* it's fine. Put an inbound round-trip check in the health monitor ([resilience](09-resilience.md)) so a one-way outage can't rot for days.
-6. **Allowlist your own number** so only you can talk to the agent. This is a gateway-side check, not a BlueBubbles setting: the gateway compares the inbound sender against a list you configure and drops anything else. Verify it by texting the agent's number from a second phone and confirming **nothing happens** — no reply, no error, no log entry that suggests it considered answering. An allowlist you have only read is not an allowlist.
+4. **Connect Hermes to BlueBubbles** — `hermes gateway setup` → BlueBubbles → server URL + password.
+
+   **The server URL** is the address of BlueBubbles Server *on this same machine*, so it is a loopback address: `http://127.0.0.1:<port>`. BlueBubbles shows you the port it is listening on in its own UI — read it there rather than assuming, because it is configurable and the default has changed between versions. **Use `127.0.0.1`, never `localhost`** (step 5 explains why).
+
+   **The password** is the one you set in the BlueBubbles first-run wizard in step 2. **Type it by hand.** Copying from a styled source — a document, a web page, a rich-text field — can substitute smart quotes or look-alike characters, and the resulting failure looks like a wrong password rather than a mangled one.
+5. **THE WEBHOOK GOTCHA — the most common way this stalls.** Inbound messages are *detected* but the round-trip is silent. Two fixes, and you will probably need both.
+
+   **(a) Register the webhook manually.** In BlueBubbles Server, find the webhooks section (under its API / settings area — the exact label moves between versions) and add one. You need the URL the **Hermes gateway** listens on for inbound events, which is a different port from BlueBubbles' own. Ask your agent rather than guessing: 🤖 *"What URL and port does the Hermes gateway listen on for inbound BlueBubbles webhook events? Give me the exact URL I should register, and tell me how you determined it."*
+
+   **(b) Use `127.0.0.1`, not `localhost`.** On modern macOS `localhost` resolves to IPv6 `::1` first. If the gateway is listening on IPv4 only, the connection is silently refused — no error you will see, just nothing arriving. This single character-for-character difference is the fix more often than anything else in this document. **This exact failure can also come back later** if the gateway restarts without re-registering the webhook: inbound goes silently dead while outbound still works, so you *think* it's fine. Put an inbound round-trip check in the health monitor ([resilience](09-resilience.md)) so a one-way outage can't rot for days.
+6. **Allowlist your own number** so only you can talk to the agent. This is a **gateway-side** check, not a BlueBubbles setting: the gateway compares the inbound sender against a list you configure and drops anything else.
+
+   Where that list lives is install-specific, so ask: 🤖 *"Where is the gateway's inbound sender allowlist configured — exact file path and exact key name? What format does it expect each entry in: E.164 with a leading +, bare digits, or an Apple ID email? Show me the current contents. Do not change anything yet."*
+
+   Add both your **phone number** and the **Apple ID email** associated with your iMessage account — messages can arrive addressed to either, and an allowlist covering only one produces intermittent silence that is maddening to diagnose. Verify it by texting the agent's number from a second phone and confirming **nothing happens** — no reply, no error, no log entry that suggests it considered answering. An allowlist you have only read is not an allowlist.
 7. **Test the round-trip:** text the agent Apple ID from your phone; confirm a reply. Set that thread as the agent's "home channel" for briefings.
 
 ### Advanced, opt-in only — enabling the Private API by disabling SIP
@@ -63,7 +82,26 @@ The fiddliest part of the whole build, and none of it is documented well.
 
 ## Part G — Always-on service & the morning briefing
 
-**🤖 DELEGATE** — mechanical config; hand it to your agent and review the result. The briefing job uses the ready-made [briefing prompt](../prompts/04-daily-briefing.md) (it builds the pipeline deterministically and reports BUILT-vs-LIVE honestly). Ask your agent to show you the installed launchd job and confirm the gateway restarts after you kill it once.
+**🤖 DELEGATE** — mechanical config. Paste this first, then the bullets below refine it:
+
+```text
+Install the Hermes gateway as a launchd service that starts at login and
+restarts automatically if it crashes. Show me the plist BEFORE you load it.
+
+Requirements:
+- Lives in ~/Library/LaunchAgents as this (Standard) user — NOT a system-wide
+  daemon, and not as admin.
+- KeepAlive so a crash is restarted; RunAtLoad so a reboot brings it back.
+- stdout and stderr to log files in a path you name, so a silent failure
+  leaves evidence.
+- Tell me the exact launchctl commands to load it, unload it, and check its
+  status, and write them somewhere I will find them again.
+
+Then: load it, kill the process by hand, and show me it came back on its own.
+A service that has never been killed has not been shown to restart.
+```
+
+Review the result. The briefing job uses the ready-made [briefing prompt](../prompts/04-daily-briefing.md) (it builds the pipeline deterministically and reports BUILT-vs-LIVE honestly). Ask your agent to show you the installed launchd job and confirm the gateway restarts after you kill it once.
 
 1. **Install the gateway as a launchd service** so it auto-starts on login and auto-restarts on crash — this is what makes it survive reboots. Note that launchd restarts a process that *crashes*, but not one that *hangs* — a hung-but-alive gateway needs a separate watchdog ([resilience](09-resilience.md)).
 2. **Build a morning briefing** as a scheduled job (cron) that reads your calendar + email and texts you a summary at a fixed time. Run it on a **cheap model** (it's summarisation — see [cost governance](07-cost.md)). Confirm it **actually fires on its own schedule** at least once — a manual test-fire doesn't count (see "BUILT vs LIVE" in [lessons](../LESSONS.md)).

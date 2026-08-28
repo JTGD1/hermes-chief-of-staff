@@ -81,11 +81,56 @@ Two follow-ons worth checking rather than assuming. Whether tool-call payloads s
 
 ---
 
+🤖 **Delegate the retrieval layer** — paste to your agent. [Prompt 02](../prompts/02-memory-and-decision-journal.md) sets up the *stores*; this builds the thing that finds anything in them, and prompt 02 does not cover it.
+
+```text
+Build the three-layer retrieval system for the vault. Show me the plan before
+you write anything.
+
+1. TAG MAP — one file, resident and read IN FULL at the start of every
+   session. Every tag, a one-line definition, a note count, a last-used date.
+   Budget it to roughly two thousand tokens; if it outgrows that, tighten the
+   definitions rather than dropping tags, and tell me when that happens.
+
+2. THIN INDEX PER TAG — one file per tag holding one-line pointers only:
+   date, title, one-line descriptor, path. Never note content. Reading a whole
+   tag's index must stay cheap.
+
+3. POINTER NOTES — for each domain that matters to me, a note whose entire
+   body is where the real information lives: the path, when it was last
+   updated, who owns it, what it covers. VERIFY EVERY PATH EXISTS when you
+   write it, and tell me about any that do not. Ask me which domains before
+   you invent them.
+
+RETRIEVAL ORDER, written into the identity file so it survives a new session:
+match the request against the tag map, read the matched index in full, pull
+two to five actual notes, then follow AT MOST ONE hop to a directly relevant
+sibling. One hop, never transitive. Never read every note under a tag.
+
+TAG GOVERNANCE. Before creating any tag, test it: would it apply to five or
+more future notes; is it meaningfully distinct from an existing tag; is it a
+reusable noun phrase rather than a one-off. Create tags autonomously against
+those tests and TELL ME each time you do — asking permission is friction,
+creating them silently is drift.
+
+LOGGING. One line per retrieval: query, notes pulled, tags hit. And give me a
+way to record a MISS — when I tell you "you should have known that", log what
+should have been retrieved and was not. Hits measure usage; only misses
+measure accuracy.
+
+Then prove it works with a query whose answer shares NO keyword with the note
+that should surface. If it fails that, the map is wrong, not the query.
+```
+
 **Build this before the fancy version.** A semantic or vector index catches relationships that share no keyword at all, and it is real infrastructure — an index to keep in sync, embedding cost per note, another thing that rots unmaintained. At a few hundred notes the map and the thin indexes solve the actual problem for a fraction of the cost. Write down the threshold at which you would revisit, so deferring is a decision rather than something forgotten.
 
 ---
 
 ## Next
-**Run now:** [Prompt 02 — memory & decision journal](../prompts/02-memory-and-decision-journal.md). It sets up the stores described above, the vault, and the proactive-retrieval triggers. Review what it writes — this is the file you will live with longest.
+**Run now, in this order:**
+1. [Prompt 02 — memory & decision journal](../prompts/02-memory-and-decision-journal.md) — the stores, the vault, and the proactive-retrieval triggers.
+2. The **retrieval-layer prompt inline above** — the tag map, thin indexes and pointer notes. Prompt 02 does not cover these, and they are the part that determines whether any of it is findable.
+
+Review what both write. This is the file you will live with longest.
 
 **Go to:** [07 — Cost](07-cost.md) — model tiering and session controls, before the bill becomes a surprise.
