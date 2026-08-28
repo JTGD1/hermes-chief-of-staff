@@ -170,3 +170,8 @@ Is everything actually running. See [resilience](09-resilience.md) — this is t
 
 **A closing bias.** The ones that earn their keep longest are the *watchers* — things that speak rarely and only when something changed. The daily digests are more fun to build and the first to become wallpaper.
 
+---
+
+## Next
+
+**Go to:** [16 — Control integrity](16-control-integrity.md) — knowing your restrictions are still restrictions.

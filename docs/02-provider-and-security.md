@@ -4,7 +4,7 @@ By the end of this document the agent talks to a model provider through a spendi
 
 **👤 YOU own both parts** — the account, the key, the privacy toggles and every secret are yours to handle by hand. **🤖 DELEGATE** only the non-secret config, and verify the gate yourself.
 
-**Prompts for this document:** [1 — identity & approval gate](../prompts/01-identity-and-approval.md), then [6 — standing quality rules](../prompts/06-quality-rules.md). Both write into the same always-loaded identity file, so run them together and read the resulting file yourself before going further. Everything downstream assumes what these two put there.
+**Prompts for this document:** [01 — identity & approval gate](../prompts/01-identity-and-approval.md) and [06 — standing quality rules](../prompts/06-quality-rules.md). Read the document first; the [Next](#next) block at the end tells you when to run them.
 
 ---
 
@@ -42,3 +42,14 @@ answered.
 4. **Secrets and backup are in direct tension — resolve it *now*, before you build the [resilience layer](09-resilience.md).** The moment you start backing up the agent's state repo, anything secret sitting in a committed `.env` or hardcoded into a config file gets pushed to your backup remote too — this is exactly how a "private" key ends up on a git host, live, and has to be treated as compromised. Two acceptable resolutions:
    - **(Preferred) A real secret store the agent reads at runtime** — a password-manager *service account* scoped to a single dedicated "agent" vault, or the OS keychain. The agent fetches a secret at runtime; the only thing on the box is one bootstrap token, held in the keychain, never in the repo. Blast radius if the box is compromised is exactly that one scoped vault.
    - **(Minimum) `.env`, but enforced** — `chmod 600` it, gitignore it, *and* run a secret-scanner on every backup push that **refuses to push on a hit** (see [resilience](09-resilience.md)). "I'll remember to keep it out of the repo" is not a control; the scanner is. Do not skip this because it feels premature. The backup you add later is what turns a sloppy secret into a public one.
+
+---
+
+## Next
+**Run now, in this order:**
+1. [Prompt 01 — identity & approval gate](../prompts/01-identity-and-approval.md)
+2. [Prompt 06 — standing quality rules](../prompts/06-quality-rules.md)
+
+Both write into the same always-loaded identity file, so run them together and **read the resulting file yourself** before continuing. Everything downstream assumes what these two put there.
+
+**Go to:** [03 — Messaging and always-on](03-messaging-and-service.md) — the messaging bridge, the launchd service, and your first briefing.

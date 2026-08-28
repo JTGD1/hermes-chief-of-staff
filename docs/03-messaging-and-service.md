@@ -75,3 +75,10 @@ The fiddliest part of the whole build, and none of it is documented well.
    **Where the prompts go:** all eight go into a terminal session, not iMessage — one at a time, reviewing the result before the next. Prompt 01 sets the agent's identity and the approval gate. If you already applied the approval-gate settings in [provider and security](02-provider-and-security.md), prompt 01 will overlap with them: that is intended and harmless. The settings are the enforcement; prompt 01 is the agent understanding *why* the enforcement exists, which is what makes it behave well at the edges the settings do not cover.
 
 4. **Make long interactive sessions survivable:** if you run the agent in a terminal over SSH, wrap it in **tmux** so closing your laptop just *detaches* instead of killing the task. (Alternatively: give long tasks over iMessage — the gateway isn't tied to your laptop at all.) A long-lived tmux session is convenient but it also accumulates resources — see [resource hygiene](09-resilience.md) on recycling it.
+
+---
+
+## Next
+**Run now:** [Prompt 04 — daily briefing](../prompts/04-daily-briefing.md). This builds your first automation as a three-stage pipeline. Do not call it working until it has fired on its own schedule once and you have read what it produced.
+
+**Go to:** [04 — Interaction conventions](04-interaction.md) — a small fixed vocabulary for talking to it, including reactions as a zero-cost approval channel.

@@ -121,3 +121,9 @@ State it out loud, in the runner's own output, so a green run is never mistaken 
 
 These need behavioural verification against the live system. The suite guards the code; it does not tell you the system is working.
 
+---
+
+## Next
+**Run now:** the prompt inline in this document. It needs the argument above it to be safe to run, which is why it is not in [`prompts/`](../prompts/).
+
+**Go to:** [11 — Self-modification](11-self-modification.md) — what happens when the agent edits its own skills and memory.

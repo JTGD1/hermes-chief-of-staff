@@ -32,7 +32,7 @@ I did not write Hermes Agent. I have run an agent environment at work for close 
 
 Fair question, and it got harder to answer through 2026. You can do a great deal from a phone app now. Three things are different here, and only the third is about capability.
 
-**It already knows.** Not "it has a long context window" — it has a memory architecture I designed, holding who my family are, what I decided six months ago and *why*, what I am working on, and the constraints I would otherwise re-explain every single time. The gap between a very capable assistant that starts cold and a mediocre one that already has the context is not close. Most of the value in this repository is in [document 06](docs/06-memory.md) for that reason.
+**It already knows.** Not "it has a long context window" — it has a memory architecture I designed, holding who my family are, what we decided weeks ago and I have completely forgotten, what I am working on, and the constraints I would otherwise re-explain every single time. The gap between a very capable assistant that starts cold and a mediocre one that already has the context is not close. Most of the value in this repository is in [document 06](docs/06-memory.md) for that reason.
 
 **The store is on hardware I own.** This matters more to me than it might to you, and it needs stating precisely rather than as a slogan. Every call still goes to a model provider — nothing here is local inference, and anyone claiming otherwise about a setup like this is confused or selling something. What is different is *where the accumulated store lives*: the memory, the decision journal, the conversation history, the credentials, the sessions. Those sit on a machine in my flat rather than in a consumer product's account, and I decide deliberately what goes into any given call's context. Financial, medical and family detail is in the store; only what a task actually needs reaches a provider. It also means third-party site access, logins and card details stay under my control rather than being handed to somebody's agent service. It is not flawless — the [security section](#security-model-and-its-limits) says where it stops — but it is deliberate.
 
@@ -55,7 +55,7 @@ Not world-changing. But exactly the kind of small, meaningful thing that quietly
 | If you are… | Start here |
 |---|---|
 | Curious what a personal AI chief of staff actually does | [What it does](#what-it-does), then [FIELD-NOTES](FIELD-NOTES.md) |
-| Ready to build one | [Foundation](docs/01-foundation.md) → [Resilience](docs/09-resilience.md), in order |
+| Ready to build one | [Foundation](docs/01-foundation.md), then follow the **Next** block at the end of each document |
 | An engineer or security reviewer | [LESSONS](LESSONS.md), [testing](docs/10-testing.md), [untrusted input](docs/12-untrusted-input.md), [control integrity](docs/16-control-integrity.md) |
 | Here for the operating principles only | [LESSONS.md](LESSONS.md) — it stands alone |
 
@@ -65,7 +65,7 @@ Not world-changing. But exactly the kind of small, meaningful thing that quietly
 
 Concretely, on a normal morning:
 
-At 07:00 an agent running on a Mac mini in my flat reads my calendar, scans overnight mail for the few things that actually need a decision, pulls the reasoning behind a choice I made four months ago because today's meeting depends on it, and texts me a briefing. Through the day I message it like a person. It drafts, it looks things up, it runs jobs on a schedule, it tells me when something is wrong. Actions with consequences either sit behind an explicit approval or are structurally unavailable to the job that would perform them.
+At 07:00 an agent running on a Mac mini in my flat reads my calendar, scans overnight mail for the few things that actually need a decision, pulls the reasoning behind a decision I had forgotten making, because today's meeting turns on it, and texts me a briefing. Through the day I message it like a person. It drafts, it looks things up, it runs jobs on a schedule, it tells me when something is wrong. Actions with consequences either sit behind an explicit approval or are structurally unavailable to the job that would perform them.
 
 What you end up with, if you build it:
 
@@ -164,32 +164,19 @@ Nobody else states this, and it is the first thing you actually want to know.
 
 **Hardware.** A dedicated always-on machine. A base-spec Mac mini is more than enough — the agent is not compute-bound, it is waiting on API calls. Second-hand is fine. Add an external drive for [backups](docs/09-resilience.md), and a UPS if you turn on disk encryption.
 
-**Running cost.** This varies wildly, so understand the drivers rather than trusting a number:
+**Running cost.** Roughly **$50 in a quiet week** and a few hundred in a week of heavy building, on my own setup — one person, dozens of scheduled jobs, daily conversational use. The build is largely done now, so I expect to sit near the lower figure, and for it to drift down as model prices fall and cheaper models start clearing the bar I set for what may see this data.
 
-- **Always-loaded context is a per-turn tax.** Every token in your identity and memory files is re-sent on every single call, forever. This is why [memory](docs/06-memory.md) is disciplined about size — it is the difference between a rounding error and a real bill.
-- **Scheduled jobs are the floor, and frequency is the whole story.** A daily briefing is ~30 calls a month; a five-minute monitor is ~8,600. Put cheap models on the frequent things and expensive ones on the rare, considered things — that is what [cost governance](docs/07-cost.md) is for.
-- **Conversation is the bulk, not the spike.** I assumed the automations dominated. Measured over six weeks, interactive use cost roughly twice everything scheduled put together.
+*(These come from the provider's own per-call estimates rather than a reconciled invoice, so treat them as the right order of magnitude.)*
 
-**A real anchor, since everyone asks and nobody publishes one.** These are my own numbers, pulled from seven weeks of provider usage data — one person, dozens of scheduled jobs, daily conversational use:
+Three things about that surprised me, and they are more useful than the totals:
 
-| | |
-|---|---|
-| Quiet week, scheduled jobs only | **≈ $57** |
-| Heavy build week | **≈ $300–360** |
-| Six-week split, scheduled vs interactive | **$419 / $812** |
-| Largest single scheduled job, six weeks | **$143** |
+- **I guessed low.** My estimate before looking was about a fifth of the real number. Budget higher than feels right, and read your provider's usage export in week one rather than month two.
+- **Conversation is the bulk, not the automations.** Interactive use cost roughly twice everything scheduled put together. The scheduled jobs are the floor.
+- **Two jobs polling too fast were two thirds of all scheduled spend.** A dish reminder on a fifteen-minute poll, against something that changes about once a fortnight. A memo writer on a five-minute poll, against something that changes every couple of days. Both worked perfectly the whole time — nobody audits the schedule of a job that works. For every scheduled job, write down how often the thing it watches *actually* changes and compare. That is the whole of [cost governance](docs/07-cost.md), and it found more money in an afternoon than model tiering ever did.
 
-*(Caveat, because it matters: these are the provider's own per-call cost estimates, not a reconciled invoice — this account's API returns zero for the actual-cost field, so treat them as the right order of magnitude rather than an audited number.)*
+**Always-loaded context is the other tax.** Every token in your identity and memory files is re-sent on every call, forever. An audit here found 85% of that file did not need to be there. This is why [memory](docs/06-memory.md) is disciplined about size.
 
-Three things in that table are worth more than the totals.
-
-**I guessed, and I was wrong by 5x.** My honest estimate before pulling the data was "$10 quiet, $100 heavy." Reality was roughly five times that at both ends. If you are budgeting for one of these from intuition, budget higher — and go and read your provider's actual usage export in week one rather than in month six.
-
-**Interactive cost twice as much as every scheduled job combined.** That surprised me and it inverts the usual advice. The automations are the *floor* — the quiet-week number is what they cost on their own — but the conversations are the bulk. A long strategy session costs more than a week of briefings.
-
-**One job cost $143 in six weeks, and it is a dish reminder.** It fires every fifteen minutes. Nothing about the task is expensive; the *frequency* is the entire cost. That single line is the whole argument of [cost governance](docs/07-cost.md) in one number: tier your models by how often a job runs, not by how important it feels, and audit your schedule for jobs running far more often than the world they watch actually changes.
-
-Routing the frequent, mechanical jobs to cheaper open-weight models through an aggregator cuts this materially, and that is a real option rather than a footnote. Two trades come with it. Capability falls off on exactly the multi-step reasoning that makes an agent useful rather than irritating, so put the cheap models on fetching and formatting, not on judgement. And data-retention and training terms vary enormously between providers — **read them before you point a personal agent at one**, because this system will see your calendar, your mail, and everything you have ever told it.
+Routing frequent, mechanical jobs to cheaper models cuts all of this materially. Two trades come with it: capability falls off on exactly the multi-step reasoning that makes an agent useful rather than irritating, so put cheap models on fetching and formatting rather than judgement — and data-retention and training terms vary enormously between providers. **Read them before you point a personal agent at one**, because this system will see your calendar, your mail, and everything you have ever told it.
 
 Set a **hard spend cap on the API key** before you build anything (see [provider setup](docs/02-provider-and-security.md)), start it lower than you think you need, and raise it once you have a week of real usage. That converts an unknown into a bounded experiment. Check current model pricing directly with your provider — it changes often enough that any figure in a guide is wrong by the time you read it.
 
@@ -252,26 +239,26 @@ Nothing here is drop-in production code. The skeletons in [`skeletons/`](skeleto
 
 ---
 
-## How `docs/` and `prompts/` fit together
+## How to actually work through this
 
-**The documents are the spine. You read them in order.** Each explains a decision, then tells you what to hand off. Where a document says **🤖 DELEGATE**, that is the moment you paste its prompt.
+**Read the documents in order, 01 to 16.** Each one explains a decision, then ends with a **Next** block telling you exactly what to run and where to go. Follow that and you cannot get lost — there is no point at which you have to work out for yourself which prompt applies.
 
-**The prompts are attachments, not a separate track.** Nothing in [`prompts/`](prompts/) is meant to be run as its own sequence — each belongs to a document, and run out of order most of them configure something that is not there yet. Their numbering is their own and does **not** line up with the document numbers, so use this table rather than matching digits:
+**The prompts are attachments, not a separate track.** Nothing in [`prompts/`](prompts/) is meant to be run as its own sequence: each belongs to a document, and run out of order most of them configure something that does not exist yet. Their numbering is their own and does **not** line up with the document numbers, which is why the Next block names the prompt explicitly rather than leaving you to match digits.
 
-| Read this document | Paste this prompt |
+| Read this document | Then run |
 |---|---|
-| [01 — Foundation](docs/01-foundation.md) | two short prompts inline in the document |
-| [02 — Provider and security](docs/02-provider-and-security.md) | [1 — identity & approval](prompts/01-identity-and-approval.md), then [6 — quality rules](prompts/06-quality-rules.md) |
-| [03 — Messaging and always-on](docs/03-messaging-and-service.md) | [4 — daily briefing](prompts/04-daily-briefing.md) |
-| [04 — Interaction conventions](docs/04-interaction.md) | inline |
-| [05 — Google Workspace](docs/05-google-workspace.md) | [5 — email security](prompts/05-email-security.md) |
-| [06 — Memory](docs/06-memory.md) | [2 — memory & decision journal](prompts/02-memory-and-decision-journal.md) |
-| [07 — Cost](docs/07-cost.md) | [3 — cost & session controls](prompts/03-cost-and-session-controls.md) |
-| [08 — Automation](docs/08-automation.md) | explains the pattern behind prompt 4 — nothing new to paste |
-| [09 — Resilience](docs/09-resilience.md) | [7 — health & backup](prompts/07-resilience.md), then [8 — resource hygiene](prompts/08-resource-hygiene.md) |
-| [10](docs/10-testing.md) · [12](docs/12-untrusted-input.md) · [14](docs/14-upstream-drift.md) · [16](docs/16-control-integrity.md) | inline — these need their chapter's argument to be safe to run |
+| [01 — Foundation](docs/01-foundation.md) | two prompts inline in the document |
+| [02 — Provider and security](docs/02-provider-and-security.md) | [01 — identity & approval](prompts/01-identity-and-approval.md), then [06 — quality rules](prompts/06-quality-rules.md) |
+| [03 — Messaging and always-on](docs/03-messaging-and-service.md) | [04 — daily briefing](prompts/04-daily-briefing.md) |
+| [04 — Interaction conventions](docs/04-interaction.md) | nothing new — adds to the identity file |
+| [05 — Google Workspace](docs/05-google-workspace.md) | [05 — email security](prompts/05-email-security.md) |
+| [06 — Memory](docs/06-memory.md) | [02 — memory & decision journal](prompts/02-memory-and-decision-journal.md) |
+| [07 — Cost](docs/07-cost.md) | [03 — cost & session controls](prompts/03-cost-and-session-controls.md) |
+| [08 — Automation](docs/08-automation.md) | nothing new — explains the pattern behind prompt 04 |
+| [09 — Resilience](docs/09-resilience.md) | [07 — health & backup](prompts/07-resilience.md), then [08 — resource hygiene](prompts/08-resource-hygiene.md) |
+| [10](docs/10-testing.md) · [11](docs/11-self-modification.md) · [12](docs/12-untrusted-input.md) · [14](docs/14-upstream-drift.md) · [16](docs/16-control-integrity.md) | prompts inline — they need their chapter's argument to be safe to run |
 
-So: prompts 1 and 6 go in early, at document 02. Prompt 4 is run at document 03, and document 08 comes back afterwards to explain the pattern it used. Prompts 7 and 8 are last, deliberately — build the resilience layer once the core is stable.
+**Document 09 is the finish line for the core build.** At that point you have something you could reasonably leave running. 10 to 12 are what keep it honest and are the sections most builds skip. 13 to 16 are additive, in any order.
 
 ---
 

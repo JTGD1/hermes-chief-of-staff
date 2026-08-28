@@ -23,3 +23,10 @@ Running everything on your best model is the single biggest avoidable cost in a 
 - If costs stay high, suspect **large tool outputs read inline** (long docs, big API responses) — push those through a cheap subagent instead.
 
 **Make automatic downgrades visible.** If you add a classifier that auto-switches to a cheaper model for "simple" tasks, it *will* misfire (a hard problem phrased as "why isn't X working" looks like debugging). Any automatic quality-for-cost trade must **announce itself and accept an override** — the person bearing the quality cost has to be able to see it happen.
+
+---
+
+## Next
+**Run now:** [Prompt 03 — cost tiering & session controls](../prompts/03-cost-and-session-controls.md). Have the resulting policy logged to the vault so the reasoning survives.
+
+**Go to:** [08 — Automation](08-automation.md) — six cron pipeline patterns and per-job tool scoping.

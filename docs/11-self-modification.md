@@ -89,3 +89,9 @@ That is worse than merely being ungated: you cannot audit it, roll it back, or n
 
 The cheap fix is version control. If the artifacts it writes to live in a repository with regular commits, the history exists whether or not the loop reports — and a question like *what has it changed in the last week, and does any of it touch the constraint list* becomes a diff rather than an investigation.
 
+---
+
+## Next
+**Run now:** the prompt inline in this document.
+
+**Go to:** [12 — Untrusted input](12-untrusted-input.md) — prompt injection, handled structurally rather than by asking nicely.

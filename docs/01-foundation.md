@@ -158,3 +158,10 @@ macOS installer. After install, run `hermes doctor` and show me the full output,
 flagging anything not green. Do NOT enable the browser/Playwright engine. Stop after
 doctor and show me the results before continuing.
 ```
+
+---
+
+## Next
+**Run now:** the two prompts above — the SSH/alias config, then the install. Confirm `hermes doctor` output before moving on.
+
+**Go to:** [02 — Provider and security](02-provider-and-security.md) — the model provider, a hard spend cap, the approval gate, and where secrets live.

@@ -113,3 +113,9 @@ guard exists to catch and confirm the patched version still catches it — and
 show me that result alongside the diff.
 ```
 
+---
+
+## Next
+**Run now:** the prompt inline in this document, on whatever cadence you settle on.
+
+**Go to:** [15 — Starter pack](15-starter-pack.md) — sixteen things worth building, and the trap inside each one.

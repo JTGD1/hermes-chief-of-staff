@@ -4,7 +4,7 @@ By the end of this document the agent can read your calendar and mail and draft 
 
 **👤 YOU** for the Cloud Console setup and the browser consent (clicks only you can make) · **🤖 DELEGATE** the scope *verification*.
 
-**Prompt for this document:** [5 — email security](../prompts/05-email-security.md). Run it **after** OAuth is working and **before** you let any automation read live mail — it is what makes inbound mail untrusted input rather than instructions.
+**Prompt for this document:** [05 — email security](../prompts/05-email-security.md). Read the document first; the [Next](#next) block at the end tells you when to run it.
 
 ---
 
@@ -36,3 +36,10 @@ observed, not what the config says.
 **A hard rule worth adopting: the agent never deletes email — ever.** Reading, searching, drafting, labelling for *your* review: fine. Trashing, archiving-away, or "cleaning up" an inbox on the agent's own initiative is not — a single over-eager rule or a misread instruction can bin messages you needed, and "delete" is the one action with no cheap undo. Make it draft-and-surface, never delete. (This is a specific case of "structural controls beat behavioural rules" in [lessons](../LESSONS.md): prefer *not granting* destructive mail capability over *asking it not to use it*.)
 
 **FileVault note:** once the box holds authenticated Google (and browser) sessions, it's holding sensitive data — this is the trigger to turn FileVault ON (see [foundation](01-foundation.md)).
+
+---
+
+## Next
+**Run now:** [Prompt 05 — email security](../prompts/05-email-security.md). Run it **after** OAuth works and **before** any automation reads live mail — it is what makes inbound mail untrusted input rather than instructions.
+
+**Go to:** [06 — Memory](06-memory.md) — the knowledge architecture, and retrieval that actually finds things.

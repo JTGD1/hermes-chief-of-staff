@@ -90,3 +90,16 @@ That has a second-order consequence worth spelling out. If you built the provena
 **Rehearse a restore.** A backup you have never restored from is a hypothesis. A file that was copied is not the same as a file that opens — a live database captured mid-write may be present and unusable. At minimum, run an integrity check against the copy *inside the backup*, not the live original. That is [testing](10-testing.md)'s rule applied to your last line of defence: test the mechanism, not a proxy for it.
 
 **Off-site is a further layer.** Fire and theft take the machine and the drive sitting next to it together. Deferring that is a legitimate choice; leaving it undecided is not.
+
+---
+
+## Next
+**Run now, in this order:**
+1. [Prompt 07 — health monitor + backup](../prompts/07-resilience.md)
+2. [Prompt 08 — resource hygiene](../prompts/08-resource-hygiene.md)
+
+👤 First create the two external things they depend on: an uptime/dead-man's-switch endpoint and a private backup remote. Hand the agent those as config.
+
+**That completes the core build.** You now have an agent you could reasonably leave running. Everything after this is about keeping it honest.
+
+**Go to:** [10 — Testing and verification](10-testing.md) — the regression net, and how to prove a fix actually works.

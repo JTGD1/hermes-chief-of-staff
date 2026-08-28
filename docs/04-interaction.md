@@ -101,3 +101,9 @@ WHEN YOU ASK ME SOMETHING THAT NEEDS APPROVAL
 
 **A trigger phrase for retrieval.** Words like *"do you remember"*, *"didn't we decide"*, *"what did we say about"* should be an instruction to search the decision journal before answering, not a rhetorical question. Put the list in the identity file. See [memory](06-memory.md).
 
+---
+
+## Next
+**Run now:** nothing new — the conventions above go into the identity file, which prompt 01 already created. Add them to it and confirm the file reads correctly.
+
+**Go to:** [05 — Google Workspace](05-google-workspace.md) — OAuth, the scope trap, and the never-delete-email rule.

@@ -87,3 +87,11 @@ Two things worth knowing when you assess one:
 - Where a shell is genuinely needed, it sits in a deterministic stage that never sees model output.
 - The behavioural prompt is still there, as the second layer it always should have been.
 
+---
+
+## Next
+**Run now:** the prompt inline in this document.
+
+**That completes the part most builds skip.** What follows is optional and additive — take it in any order.
+
+**Go to:** [13 — Advanced](13-advanced.md) — real web reading, a persistent browser, offload, and a second profile.

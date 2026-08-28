@@ -2,9 +2,9 @@
 
 Eight paste-ready prompts covering the core build.
 
-**These are attachments to the documents, not a separate track.** Each one belongs to a specific document in [`docs/`](../docs/), and you paste it at the point that document says **🤖 DELEGATE**. Run out of order, most of them configure something that does not exist yet. The prompt numbers are their own and do **not** line up with the document numbers — the [map in the root README](../README.md#how-docs-and-prompts-fit-together) shows which goes where.
+**These are attachments to the documents, not a separate track.** Each one belongs to a specific document in [`docs/`](../docs/), and you paste it at the point that document says **🤖 DELEGATE**. Run out of order, most of them configure something that does not exist yet. The prompt numbers are their own and do **not** line up with the document numbers — the [map in the root README](../README.md#how-to-actually-work-through-this) shows which goes where.
 
-The **Build on** column below is that mapping in reverse: the document each prompt assumes you have just read. Paste them **one at a time, reviewing each result** before moving on.
+The **Build on** column below is that mapping in reverse: the document each prompt assumes you have just read. Each of those documents ends with a **Next** block that tells you when to run its prompt — follow the documents and these take care of themselves.
 
 **These are not all the prompts in the guide.** Four more are embedded inline in the documents they belong to, because they only make sense alongside the reasoning around them: [testing](../docs/10-testing.md), [untrusted input](../docs/12-untrusted-input.md), [upstream drift](../docs/14-upstream-drift.md) and [control integrity](../docs/16-control-integrity.md). The rule: a prompt lives here if it is part of the core build, and inline if it needs its chapter's argument to be safe to run.
 

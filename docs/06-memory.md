@@ -82,3 +82,10 @@ Two follow-ons worth checking rather than assuming. Whether tool-call payloads s
 ---
 
 **Build this before the fancy version.** A semantic or vector index catches relationships that share no keyword at all, and it is real infrastructure — an index to keep in sync, embedding cost per note, another thing that rots unmaintained. At a few hundred notes the map and the thin indexes solve the actual problem for a fraction of the cost. Write down the threshold at which you would revisit, so deferring is a decision rather than something forgotten.
+
+---
+
+## Next
+**Run now:** [Prompt 02 — memory & decision journal](../prompts/02-memory-and-decision-journal.md). It sets up the stores described above, the vault, and the proactive-retrieval triggers. Review what it writes — this is the file you will live with longest.
+
+**Go to:** [07 — Cost](07-cost.md) — model tiering and session controls, before the bill becomes a surprise.

@@ -89,3 +89,8 @@ Which means:
 
 **Register both profiles in every control you build.** The most likely failure is not a breach — it is that a monitor, a registry or a backup covers the profile you set up first and silently ignores the second. Build the checker to *enumerate profiles and require an entry for each*, so a new one cannot escape coverage by being forgotten. See [detection](../LESSONS.md#4-detection).
 
+---
+
+## Next
+
+**Go to:** [14 — Upstream drift](14-upstream-drift.md) — staying current with a fork without taking a fix that weakens you.
