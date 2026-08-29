@@ -14,4 +14,4 @@ This is a personal field guide, not a maintained software project. There is no r
 
 ## If you are opening a pull request
 
-Keep it small and say what evidence you have. "I ran this and got X" beats a confident claim, which is the whole argument of the guide applied to the guide itself.
+Keep it small and say what evidence you have. "I ran this and got X" beats a confident claim.

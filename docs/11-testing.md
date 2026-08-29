@@ -6,7 +6,7 @@ By the end of this you will have a single command that runs every test guarding 
 
 ---
 
-## Why this section exists
+## Why tests
 
 Most agent builds have no tests at all. The agent writes a script, runs it once, says it works, and moves on. That is survivable for a week and corrosive over a year: every fix is unguarded, every refactor is a coin flip, and the upstream-drift advice in [LESSONS.md](../LESSONS.md) - *cherry-pick fix-class commits, testing each* - is literally unexecutable, because there is nothing to run.
 
@@ -49,9 +49,7 @@ If your agent framework has a notion of a verification or "done" check, wire thi
 
 ## 2. What counts as proof
 
-This is the part that matters, and it is not about tooling.
-
-**Test the mechanism, not a proxy for it.** A green test that asserts on an intermediate artifact tells you nothing about the runtime path. The two most expensive bugs in this guide's history both shipped past a passing suite:
+**Test the mechanism, not a proxy for it.** A green test that asserts on an intermediate artifact tells you nothing about the runtime path. Two expensive bugs here both shipped past a passing suite:
 
 - A configuration fix verified against one shell type, when the code invokes a different one. The test never ran a shell at all.
 - A regex asserted to describe an exclusion rule, while the actual shell command implementing that rule was never updated to match. The test checked the regex.
@@ -124,6 +122,6 @@ These need behavioural verification against the live system. The suite guards th
 ---
 
 ## Next
-**Run now:** the prompt inline in this document. It needs the argument above it to be safe to run, which is why it is not in [`prompts/`](../prompts/).
+**Run now:** the prompt inline in this document - after reading the argument above it.
 
 **Go to:** [12 — Self-modification](12-self-modification.md) - what happens when the agent edits its own skills and memory.

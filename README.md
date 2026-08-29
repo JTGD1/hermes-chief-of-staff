@@ -16,7 +16,7 @@ The method is the one I actually used. You keep an AI assistant open in a chat w
 |---|---|
 | **Time** | A weekend to something you can text. Two or three to something you'd trust unattended |
 | **Hardware** | Any Mac you can leave switched on. A second-hand Mac mini is plenty |
-| **Running cost** | About **$50 a week** in model usage once it is built, and I explain [where that goes](#what-it-costs-and-how-long-it-takes) |
+| **Running cost** | About **$50 a week** in model usage once it is built ([where that goes](#what-it-costs-and-how-long-it-takes)) |
 | **Prerequisites** | [Five things](docs/01-foundation.md#prerequisites), all of which you probably already have |
 
 **[→ Start with document 01](docs/01-foundation.md)**, and follow the *Next* block at the end of each one. Seventeen documents, in order.
@@ -74,13 +74,13 @@ Through the day I message it like a person: it drafts, looks things up, runs job
 - A resilience layer: health monitoring, backups verified off-machine, and an external alarm for when the box goes dark.
 - A test suite guarding all of it.
 
-[FIELD-NOTES.md](FIELD-NOTES.md) has three more real exchanges, including a screenshot of the approval gate refusing to complete a purchase, plus what is actually live versus only a pattern here, four failures written up honestly, and what it costs.
+[FIELD-NOTES.md](FIELD-NOTES.md) has three more real exchanges, including a screenshot of the approval gate refusing to complete a purchase, plus what is actually live versus only a pattern here, four failures, and what it costs.
 
 ---
 
 ## Why bother, when the chat apps are this good?
 
-Fair question, and it got harder to answer through 2026. You can do a great deal from a phone app now. Four things are different here.
+The gap narrowed through 2026. You can do a great deal from a phone app now. Four things are different here.
 
 **It already knows things.** There is a memory architecture underneath holding who my family are, what we decided a month ago that I have since forgotten, and the constraints I would otherwise repeat every time. Most of the value in this guide is in [document 06](docs/06-memory.md) and [07](docs/07-seeding.md) for that reason: the architecture, and then actually filling it.
 
@@ -100,7 +100,7 @@ By the time I sat down at my desk, a ranked shortlist was in my inbox. Real prod
 
 Small, and exactly the kind of thing that quietly stops happening when family life is full.
 
-Apple, Google and the rest will ship a version of this, probably inside a year, and theirs will be slicker than mine. Theirs will also be the walled-garden version: their model, their store, their terms. In the meantime this takes half a weekend, and the part I did not expect to enjoy was coming out of it understanding how any of it works.
+Apple, Google and the rest will ship a version of this, probably inside a year, and theirs will be slicker than mine. Theirs will also be the walled-garden version: their model, their store, their terms. In the meantime this takes half a weekend, and you come out of it understanding how it works.
 
 ---
 
@@ -110,7 +110,7 @@ Apple, Google and the rest will ship a version of this, probably inside a year, 
 |---|---|
 | Curious what one actually does | [What it does](#what-it-actually-does), a real briefing and then what it cost |
 | Ready to build one | [Foundation](docs/01-foundation.md), then follow the **Next** block at the end of each document |
-| Sceptical that any of this is real | [FIELD-NOTES](FIELD-NOTES.md), what is live versus only a pattern, and four failures written up honestly |
+| Sceptical that any of this is real | [FIELD-NOTES](FIELD-NOTES.md), what is live versus only a pattern, and four failures |
 | An engineer or security reviewer | [LESSONS](LESSONS.md), [testing](docs/11-testing.md), [untrusted input](docs/13-untrusted-input.md), [control integrity](docs/17-control-integrity.md) |
 | Here for the operating principles only | [LESSONS.md](LESSONS.md), which stands alone |
 
@@ -120,7 +120,7 @@ Apple, Google and the rest will ship a version of this, probably inside a year, 
 
 It is a **pattern guide and set of worked examples**, not a turnkey installer, not maintained software, not an independently audited security system. The implementation is Hermes-specific; most of the operating principles are not.
 
-The setup instructions are the cheap half. The expensive half, the part that took several outages and a lot of wrong answers, is [LESSONS.md](LESSONS.md), where every principle carries the incident that produced it.
+The operating principles are in [LESSONS.md](LESSONS.md), where every principle carries the incident that produced it.
 
 > **Last tested:** August 2026 · **Environment:** Mac mini (Apple silicon) · macOS 26 · Hermes Agent 0.20 · BlueBubbles 1.9 · OpenRouter
 >
@@ -130,7 +130,7 @@ The setup instructions are the cheap half. The expensive half, the part that too
 
 ## Who does what
 
-Three layers, worth being able to tell apart:
+Three layers:
 
 | Layer | Whose |
 |---|---|
@@ -138,13 +138,11 @@ Three layers, worth being able to tell apart:
 | Personal configuration, integrations, operating architecture, automations, controls, monitoring, and the failures that produced them | **Mine**, built on top of Hermes |
 | This guide, its prompts, reference patterns and failure analysis | **This repository** |
 
-I have run an agent environment at work for close to a year, stood this personal one up on top of Hermes, broke it in interesting ways, and wrote down what the breaking taught me.
-
 ---
 
 ## Security model, and its limits
 
-This is a personal system I run for myself. It has not been independently audited, and this section exists so nobody has to guess where the edges are.
+This is a personal system I run for myself. It has not been independently audited.
 
 **What it defends against:** an agent that is honest but wrong, acting on a misread instruction, a hallucinated fact, or a prompt injected into content it was asked to summarise. Plus the ordinary operational failures: a credential leaked into a backup, a control relaxed during debugging, a monitor that stopped monitoring.
 
@@ -156,10 +154,10 @@ This is a personal system I run for myself. It has not been independently audite
 - **Behavioural rules are defence in depth, not boundaries.** Instructions in an identity file shape behaviour reliably enough to be worth writing and never reliably enough to be the only thing standing between you and a bad outcome.
 - **A compromised host defeats everything above it.** Application-layer controls assume the machine and its credentials are yours. If the box is taken or the account is owned, none of this helps, which is why [disk encryption](docs/01-foundation.md) is treated as a real decision rather than a checkbox.
 - **Untrusted content is handled structurally where practical**, with capabilities removed from jobs that read the outside world, and by convention where not. [Document 13](docs/13-untrusted-input.md) says which is which.
-- **Per-job tool scoping does not cover every path.** In my own system it governs agent-driven jobs and is simply *not in the path* for browser automation, which runs as direct scripted control of the browser with no toolset gating at all. That is a control asserted at the wrong layer, found by audit rather than by design, and it is written up in [control integrity](docs/17-control-integrity.md) because it is the most instructive mistake in here.
+- **Per-job tool scoping does not cover every path.** In my own system it governs agent-driven jobs and is simply *not in the path* for browser automation, which runs as direct scripted control of the browser with no toolset gating at all. That is a control asserted at the wrong layer, found by audit rather than by design, and it is written up in [control integrity](docs/17-control-integrity.md).
 - **Do not give an agent autonomous authority over anything irreversible.** Custody keys, payments, trading, transfers, deletions that cannot be undone. The failure mode is unbounded and the upside is convenience.
 
-If you find something in here that is wrong or overclaimed, [open an issue](https://github.com/JTGD1/hermes-chief-of-staff/issues). Corrections are the most useful thing anyone can send.
+If you find something in here that is wrong or overclaimed, [open an issue](https://github.com/JTGD1/hermes-chief-of-staff/issues).
 
 ---
 
@@ -171,11 +169,11 @@ If you find something in here that is wrong or overclaimed, [open an issue](http
 
 **Running cost.** Roughly **$50 in a quiet week**, and a few hundred in a week of heavy building. The build is largely done now, so I expect to sit near the lower figure and for it to drift down as prices fall. *(These are the provider's own per-call estimates rather than a reconciled invoice: right order of magnitude, not audited.)*
 
-Three things about that surprised me, and they are more useful than the totals:
+Three things about that:
 
 - **I guessed low**, by about a factor of three. Read your provider's usage export in week one, not month two.
 - **Conversation is the bulk, not the automations.** Interactive use cost roughly twice everything scheduled put together.
-- **Two jobs polling too fast were two thirds of all scheduled spend.** A dish reminder on a fifteen-minute poll against something that changes fortnightly; a memo writer on a five-minute poll against something that changes every couple of days. Both worked perfectly the whole time, and nobody audits the schedule of a job that works. For every scheduled job, write down how often the thing it watches *actually* changes and compare. That is the whole of [cost governance](docs/08-cost.md), and it found more money in an afternoon than model tiering ever did.
+- **Two jobs polling too fast were two thirds of all scheduled spend.** A dish reminder on a fifteen-minute poll against something that changes fortnightly; a memo writer on a five-minute poll against something that changes every couple of days. Both worked perfectly the whole time, and nobody audits the schedule of a job that works. For every scheduled job, write down how often the thing it watches *actually* changes and compare. [Cost governance](docs/08-cost.md) is that exercise, and it found more money in an afternoon than model tiering ever did.
 
 **Always-loaded context is the other tax.** Every token in your identity and memory files is re-sent on every call, forever. An audit here found 85% of that file did not need to be there.
 
@@ -232,9 +230,9 @@ Set a **hard spend cap on the API key** before you build anything ([provider set
 
 Start with [01 — Foundation](docs/01-foundation.md). It opens with the conventions the whole guide depends on: the windows you will be typing into, how placeholders work, when to paste and when to type, and the vocabulary. Ten minutes there saves an evening later.
 
-Document 10 is the finish line for the core build. At that point you have something you could reasonably leave running. 11 to 13 are what keep it honest and are the sections most builds skip. 14 to 17 are additive, in any order.
+Document 10 is the finish line for the core build. At that point you have something you could reasonably leave running. 11 to 13 are what keep it honest. 14 to 17 are additive, in any order.
 
-All you need beside you is an AI assistant in a chat window. I used Claude, in Cowork; ChatGPT, Cursor or Claude Code do the same job, and it does not have to run commands for you. That is the method rather than a caveat on it: this took several hundred exchanges with an assistant, translating what the machine said back into plain language, choosing between options it offered, diagnosing errors, and checking whether "done" meant done. [Foundation §1](docs/01-foundation.md#1-what-you-need-beside-you-and-how-to-use-it) has the paste-ready template for when you are stuck. Give it this guide's URL, say which window you are in, and paste the whole error.
+All you need beside you is an AI assistant in a chat window. I used Claude, in Cowork; ChatGPT, Cursor or Claude Code do the same job, and it does not have to run commands for you. This took several hundred exchanges with an assistant, translating what the machine said back into plain language, choosing between options it offered, diagnosing errors, and checking whether "done" meant done. [Foundation §1](docs/01-foundation.md#1-what-you-need-beside-you-and-how-to-use-it) has the paste-ready template for when you are stuck. Give it this guide's URL, say which window you are in, and paste the whole error.
 
 ---
 
@@ -242,7 +240,7 @@ All you need beside you is an AI assistant in a chat window. I used Claude, in C
 
 This guide describes a system I run and failures I hit personally. I used AI coding agents heavily to build it, test it, argue with it, and edit this material, including having a second agent review the guide and find real errors in it. Some of those are written up in [FIELD-NOTES](FIELD-NOTES.md).
 
-That is part of the point. Modern coding agents meaningfully expand what a technically fluent non-engineer can build and operate directly, and this repository is both a useful guide and a worked example of that shift. The claims, the judgment and the recommendations are mine, and so are any errors. [Tell me about them](https://github.com/JTGD1/hermes-chief-of-staff/issues).
+The claims, the judgment and the recommendations are mine, and so are any errors. [Tell me about them](https://github.com/JTGD1/hermes-chief-of-staff/issues).
 
 ---
 

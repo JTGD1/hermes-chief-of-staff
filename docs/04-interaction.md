@@ -6,7 +6,7 @@ By the end of this you will have a small, fixed vocabulary for talking to your a
 
 ---
 
-## Why bother
+## The two problems this solves
 
 Most of your interaction happens on a phone, one-handed, while doing something else. Two problems follow.
 
@@ -38,7 +38,7 @@ Three properties make this worth the setup:
 - **It is out of band.** Status does not clutter the thread you will scroll back through later.
 - **It is bound to the request.** Fire off four things while walking and you can see at a glance which two are done, which is running, and which failed - without reading a word.
 
-A 👎 is always followed by prose. A silent failure is the thing this entire guide exists to prevent, and a thumbs-down with no explanation is exactly that in miniature.
+A 👎 is always followed by prose. A thumbs-down with no explanation is a silent failure.
 
 ### You → agent: approval
 
@@ -51,7 +51,7 @@ The agent reacts to its own question; you react to it to answer.
 
 This is a better approval channel than a typed reply, and not only for convenience. **The reaction is attached to a specific message**, which removes the ambiguity that makes approval-by-text unsafe: it is impossible to approve "the other thing it asked about" by accident.
 
-That matters more than it sounds. A recurring failure in agent systems is authorisation drift - an approval given for one thing being applied to another, usually in good faith. Binding consent to a specific message closes that by construction rather than by care.
+A recurring failure in agent systems is authorisation drift - an approval given for one thing being applied to another, usually in good faith. Binding consent to a specific message closes that by construction rather than by care.
 
 **Three rules that keep it safe:**
 

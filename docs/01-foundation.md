@@ -20,23 +20,23 @@ By the end of this document you have a dedicated always-on Mac with a least-priv
 
 ## Conventions — read these once
 
-Six things, ten minutes. They apply to every document, and the second one will save you an evening.
+Six things, ten minutes. They apply to every document.
 
 ### 1. What you need beside you, and how to use it
 
 **An AI assistant, in a chat window.** That is the whole prerequisite. It does not need to be a developer tool and it does not need to run commands on your behalf.
 
-I built this with **Claude** (in Cowork). ChatGPT, Claude Code, Cursor, Copilot Chat - any capable assistant does the same job. If yours *can* execute commands directly, that is faster and this guide says so where it matters. If it cannot, you lose nothing except some typing.
+This guide was built against **Claude** (in Cowork). ChatGPT, Claude Code, Cursor, Copilot Chat - any capable assistant does the same job. If yours *can* execute commands directly, that is faster and this guide says so where it matters. If it cannot, you lose nothing except some typing.
 
 This guide calls that window **💬 ASSISTANT**.
 
 #### When you get stuck, this is what to do
 
-Not a fallback - **this is the method.** Standing this thing up took me several hundred exchanges with an assistant, and only a minority of them were "what do I type." Most were one of these:
+Not a fallback - **this is the method.** Most of what you will ask is one of these:
 
-- **Translating.** The harness reports something in dense technical language and I have no idea whether it is a problem. Paste it in and ask what it means.
-- **Choosing.** It offers three options and I cannot tell which is right for my setup. Ask which one it would pick, *and why*, then decide.
-- **Diagnosing.** A command failed and the error names something I have never heard of.
+- **Translating.** The harness reports something in dense technical language and you cannot tell whether it is a problem. Paste it in and ask what it means.
+- **Choosing.** It offers three options and you cannot tell which is right for your setup. Ask which one it would pick, *and why*, then decide.
+- **Diagnosing.** A command failed and the error names something you have never heard of.
 - **Sanity-checking.** It says it is done. Ask what evidence would prove that, then go and look at the evidence.
 
 **Paste this, filled in, whenever you are stuck:**
@@ -62,13 +62,13 @@ Four things make the difference between that working and not:
 - **Give it the guide's URL.** It can read the page you are on, which means it can see the step you are describing rather than reconstructing it from your summary.
 - **Say which window you are in.** Half of all confusion in this build is a right command in the wrong place, and your assistant cannot see your screen.
 - **Paste all the output.** Not the line you think matters - the whole thing. The useful detail is regularly in the part that looks like noise. Screenshots are fine too.
-- **Push back when it is confident and wrong.** It will happen. Give it the evidence that contradicts it and ask it to check again. Several of the sharpest findings in this repository came from exactly that exchange, and a few of them corrected *me*.
+- **Push back when it is confident and wrong.** It will happen. Give it the evidence that contradicts it and ask it to check again.
 
 The one structural limit: **your assistant cannot see your machine unless you show it.** Everything above is a way of showing it.
 
 ### 2. Six places you will be typing, and how to tell them apart
 
-This is the single biggest source of wasted hours, and three labels were not enough. On a normal setup you will have a laptop, a second machine that runs the agent, two accounts on that second machine, and an agent session inside one of them. Commands that are correct in one are wrong in another, usually silently.
+This is the single biggest source of wasted hours. On a normal setup you will have a laptop, a second machine that runs the agent, two accounts on that second machine, and an agent session inside one of them. Commands that are correct in one are wrong in another, usually silently.
 
 | | Where | How you get there |
 |---|---|---|
@@ -99,8 +99,6 @@ Two words tell you both things that matter: which account, which machine. Get in
 
 ### 4. Pasting into a terminal is fine. Pasting into a chat is not
 
-This trips people because the guide says both "paste this" and "type it by hand," and the reason is not obvious.
-
 **Pasting into a terminal is always safe** - 💻 LAPTOP, 🖥️ MINI-agent, 🔑 MINI-admin - and usually safer than typing, because you cannot fat-finger it. **Pasting a secret into a conversation with a model - 💬 ASSISTANT or 🤖 HERMES - is the thing to never do.** That text goes to the provider, into their logs, and into your session history, and cannot be recalled.
 
 One exception, for a different reason: when copying a **password out of a styled document or web page**, type it instead. Rich text substitutes smart quotes and look-alike characters, and the failure looks like a wrong password rather than a mangled one.
@@ -118,13 +116,13 @@ Ctrl+O  then  Enter    write it out (save)
 Ctrl+X                 exit
 ```
 
-Ctrl+C does *not* exit, which is the usual moment of panic.
+Ctrl+C does *not* exit.
 
 Separately: **a block beginning `cat > somefile <<'EOF'` must be pasted whole**, including the final `EOF` line. Type it a line at a time and you will get a bare `>` prompt with no explanation.
 
 ### 6. Budget for the resilience layer
 
-It is document 10 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
+Document 10 depends on everything before it, but it is not optional. Read it before you decide what to skip.
 
 ---
 
@@ -166,7 +164,7 @@ It is document 10 because it depends on the rest, not because it is optional. Th
 
 ## Vocabulary
 
-Worth fixing before anything else, because the words get used loosely everywhere else you will read about this:
+These words are used loosely elsewhere. In this guide they mean:
 
 | | |
 |---|---|
@@ -193,7 +191,7 @@ Worth fixing before anything else, because the words get used loosely everywhere
 
 ## Prerequisites
 
-Split by when you actually need them, because a list that front-loads everything reads as a barrier before it is one. Only the first group blocks you today.
+Only the first group blocks you today.
 
 ### Before you start
 
@@ -201,14 +199,14 @@ Split by when you actually need them, because a list that front-loads everything
 - **A screen and keyboard you can plug into it** for first boot and the initial account setup. If your agent machine *is* a laptop, you already have both.
 - **One dedicated Google account for the agent.** This single account does two jobs: it is the agent's **Apple ID** (for iMessage) *and* the address it **sends mail from**. There is no reason to create two.
 
-  Make it at [accounts.google.com](https://accounts.google.com/signup) and name it so its purpose is obvious to you later - `yourname.agent@gmail.com` is the convention I use. Set **your own everyday email as its recovery address**, so you are the one who can get back into it. Do not reuse a personal account for this: the whole point is that the agent has an identity of its own, and that anything it sends is visibly from the agent rather than from you.
+  Make it at [accounts.google.com](https://accounts.google.com/signup) and name it so its purpose is obvious to you later - `yourname.agent@gmail.com` works. Set **your own everyday email as its recovery address**, so you are the one who can get back into it. Do not reuse a personal account for this: the whole point is that the agent has an identity of its own, and that anything it sends is visibly from the agent rather than from you.
 - **An [OpenRouter](https://openrouter.ai) account**, funded, with a spending-capped key ([document 02](02-provider-and-security.md) covers the cap).
 - Your phone, on the same network as the Mac during setup.
 - Optional: an Ethernet cable if the box will live near your router.
 
 ### Before document 03 (messaging)
 
-- **A phone number for the agent's Apple ID.** Apple wants a trusted number for two-factor, and **your own number is fine** - Apple does not document any restriction on using one number across accounts, and it is what I did. You do not need a second SIM.
+- **A phone number for the agent's Apple ID.** Apple wants a trusted number for two-factor, and **your own number is fine** - Apple does not document any restriction on using one number across accounts. You do not need a second SIM.
 
   What *does* matter is the setting one screen further on. See the note in [document 03](03-messaging-and-service.md) about which addresses the agent's Messages receives at - get that wrong and your personal texts start arriving on the mini.
 - **A second phone**, borrowed for five minutes, so you can prove the sender allowlist actually refuses a stranger. Any phone that is not yours will do.
@@ -232,7 +230,7 @@ Nothing here blocks the build. Get them when you reach that chapter.
    - An **Administrator** account (you - management, installs, system settings).
    - A **Standard** (non-admin) account for the agent (call it e.g. `agent`). This is the account the agent runs under; a Standard account cannot install system software or change security settings - that's the point. Confirm it lists as "Standard," not "Admin."
 3. **Auto-login** the agent account on boot, so the agent process comes back up unattended after a power cut. *System Settings → Users & Groups → Automatically log in as… → pick the agent account.* You will be asked for that account's password. ⚠️ **If the option is greyed out, FileVault is already on** - the two cannot coexist. Read step 5 before going further.
-4. **Energy settings:** never sleep, wake after a power cut, and no disk sleep. A chief-of-staff that naps is useless.
+4. **Energy settings:** never sleep, wake after a power cut, and no disk sleep.
 
    Some of this is in *System Settings → Energy* (Mac mini) or *Battery → Options* (laptop), but the panel differs by model and **"disable hard disk sleep" is not a checkbox on Apple silicon at all** - you will hunt for a control that does not exist. Set all three from a shell instead, as your **admin** account:
 
@@ -244,11 +242,11 @@ Nothing here blocks the build. Get them when you reach that chapter.
    ```
 
    `pmset -g` is the verification step, not a formality - `autorestart` is silently unsupported on some models, and you want to know that now rather than after an outage.
-5. **Disk encryption (FileVault) - an unavoidable trade-off, and the guide will not pretend otherwise.**
+5. **Disk encryption (FileVault) - an unavoidable trade-off.**
 
-   **macOS disables automatic login when FileVault is on.** That much has always been true and still is. After a power cut the machine boots to the pre-boot unlock screen and stays there until the volume is unlocked - no launchd, no agent, no health monitor.
+   **macOS disables automatic login when FileVault is on.** After a power cut the machine boots to the pre-boot unlock screen and stays there until the volume is unlocked - no launchd, no agent, no health monitor.
 
-   **What changed: you may not need to be in the room.** On **Apple silicon running macOS 26 (Tahoe) or later**, with **Remote Login enabled beforehand**, you can SSH to the machine at the pre-boot screen and unlock it with a local account password. macOS briefly drops the connection while it mounts the data volume, then comes back with the system fully up. That materially weakens the old argument for leaving FileVault off. See Apple's `apple_ssh_and_filevault(7)` man page.
+   **What changed: you may not need to be in the room.** On **Apple silicon running macOS 26 (Tahoe) or later**, with **Remote Login enabled beforehand**, you can SSH to the machine at the pre-boot screen and unlock it with a local account password. macOS briefly drops the connection while it mounts the data volume, then comes back with the system fully up. See Apple's `apple_ssh_and_filevault(7)` man page.
 
    Before relying on it, understand the constraint that actually bites: **the pre-boot environment is not your running macOS.** Your VPN, your mesh network, your login items are all on the volume that is still locked, so none of them are running. If the only way you normally reach the box is an overlay network like Tailscale, that path does **not** exist at the unlock screen. You need a plain network address: the same LAN, a subnet router on a different device, or a port forward you are comfortable exposing. Apple does not document which interfaces come up pre-boot, so **test it once, deliberately** - reboot on purpose and unlock remotely - before you treat it as your recovery plan. An untested recovery path is not a recovery path.
 
@@ -313,7 +311,7 @@ the config before writing it, then test that each alias connects.
 
 There is a trap here that the `whoami` guard in the next section will walk you straight into.
 
-A fresh Mac has no developer tools. Installing them - Xcode command-line tools, Homebrew, a Python toolchain - **requires admin**. But the agent must be installed and must run as the **Standard** account, and the prompt below correctly refuses to proceed if it finds itself running as admin. Those two facts collide, and the failure looks like the guide being wrong.
+A fresh Mac has no developer tools. Installing them - Xcode command-line tools, Homebrew, a Python toolchain - **requires admin**. But the agent must be installed and must run as the **Standard** account, and the prompt below correctly refuses to proceed if it finds itself running as admin. Those two facts collide.
 
 👤 **Do this first, logged in as your admin account:**
 
@@ -334,7 +332,7 @@ A fresh Mac has no developer tools. Installing them - Xcode command-line tools, 
 
 4. Install anything needing admin now: `tmux`, `mosh` if you want it, and your harness's system-level dependencies.
 
-   **You cannot know what those are from this guide** - they are whatever the Hermes install documentation lists for macOS, and they change. Open [the Hermes Agent repository](https://github.com/NousResearch/hermes-agent) and read its install requirements *now*, as admin, rather than discovering them by failing later as the Standard account. That failure is precisely the collision this section exists to prevent, and it is much harder to diagnose than to avoid.
+   **You cannot know what those are from this guide** - they are whatever the Hermes install documentation lists for macOS, and they change. Open [the Hermes Agent repository](https://github.com/NousResearch/hermes-agent) and read its install requirements *now*, as admin, rather than discovering them by failing later as the Standard account. That failure is much harder to diagnose than to avoid.
 
 Then switch to the Standard agent account for everything below. The rule of thumb: **admin installs the tools, the Standard account installs and runs the agent.** When something fails with a permissions error during the build, that is the question to ask first - which account is this running as?
 
@@ -342,7 +340,7 @@ Then switch to the Standard agent account for everything below. The rule of thum
 
 ## What "Hermes" means in this guide
 
-**Hermes here means [Hermes Agent, by Nous Research](https://github.com/NousResearch/hermes-agent).** That is the harness this guide was written against and the one every command in it was run on. It is not a placeholder and not a stand-in - earlier drafts of this guide said it was, which was an unhelpful dodge.
+**Hermes here means [Hermes Agent, by Nous Research](https://github.com/NousResearch/hermes-agent).** That is the harness this guide was written against and the one every command in it was run on. It is not a placeholder.
 
 What Hermes gives you: the agent harness itself, the messaging gateway, the skills system, the job scheduler, memory primitives, and a shell/file tool surface. What this guide adds is everything above that line - the operating architecture, the controls, the automations, the monitoring, and the lessons from running it.
 

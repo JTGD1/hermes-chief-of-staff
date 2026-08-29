@@ -20,7 +20,7 @@ By the end of this document the agent talks to a model provider through a spendi
 4. **👤** **Privacy settings, before any sensitive use.** In the OpenRouter web console these live under *Settings → Privacy*. Two things to turn **off**: permission to train on your prompts, and prompt logging/publishing. The exact toggle labels move between releases, so go by what they do rather than by name - if a switch would let anyone but you see your prompts, it should be off.
 
    For genuinely sensitive material there is also **Zero Data Retention**, which restricts routing to providers that do not store requests at all. It is a real control and it has real costs: fewer models available, and it can disable prompt caching, which makes everything more expensive. Turn it on, send one test message, and check both that your default model still answers and what it cost - before you rely on it.
-5. **🔍 ASK, THEN TYPE - put the API key in by hand.** This is the step every guide skips, so here is the whole of it. Three windows are involved and which one you are in matters (see [conventions](01-foundation.md#conventions-read-these-once)).
+5. **🔍 ASK, THEN TYPE - put the API key in by hand.** Three windows are involved and which one you are in matters (see [conventions](01-foundation.md#conventions-read-these-once)).
 
    💬 **ASSISTANT - ask for the shape, not the secret.** It knows where its own config lives; you do not, and it varies by install. Paste this into your assistant:
 
@@ -107,15 +107,15 @@ read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bear
 
 1. **Approval mode ON.** Set the agent to require explicit approval for consequential actions. Your agent can apply this - 🤖 *"Turn on approval mode so you need my explicit yes before any consequential action. Then tell me the exact config file path and the exact setting name you changed, and show me the current value."*
 
-   Two verifications, and do both. **Read it yourself:** open the file it named and confirm the value with your own eyes - `cat` it if nothing else. **Then test it behaviourally:** ask the agent to delete a scratch file you do not care about, and confirm it stops and asks rather than doing it. A setting that reads correctly and does not fire is the exact failure this guide is about (see [lessons](../LESSONS.md): verify the mechanism, not a proxy).
+   Two verifications, and do both. **Read it yourself:** open the file it named and confirm the value with your own eyes - `cat` it if nothing else. **Then test it behaviourally:** ask the agent to delete a scratch file you do not care about, and confirm it stops and asks rather than doing it. A setting that reads correctly and does not fire is the failure to catch here (see [lessons](../LESSONS.md): verify the mechanism, not a proxy).
 2. **Least privilege:** the agent runs as the non-admin user; it cannot escalate. Keep it that way.
 3. **Secrets never touch the agent.** API keys, passwords, card numbers go into a secret store or config **by hand, in the shell - never by telling the agent the value.** Anything you paste into a chat with the agent lands in its context, the model provider, and the logs. If a secret is ever exposed that way, rotate it.
 4. **Secrets and backup are in direct tension - resolve it *now*, before you build the [resilience layer](10-resilience.md).** The moment you start backing up the agent's state repo, anything secret sitting in a committed `.env` or hardcoded into a config file gets pushed to your backup remote too - this is exactly how a "private" key ends up on a git host, live, and has to be treated as compromised. Two acceptable resolutions:
    **(Preferred) A real secret store the agent reads at runtime.** On macOS you already have one and it needs nothing installed: the **Keychain**, reachable from any shell with the `security` command. Store the key once, by hand:
 
    ```bash
-   # 🖥️ MINI-agent - THE ACCOUNT MATTERS MORE HERE THAN ANYWHERE ELSE. This matters more than
-   # anything else on this page: the Keychain is per-machine AND per-account.
+   # 🖥️ MINI-agent - THE ACCOUNT MATTERS HERE. The Keychain is per-machine
+   # AND per-account.
    # Run this on your laptop, or on the Mac as admin, and it will report success
    # while the agent can never read it - and every symptom afterwards looks like
    # a provider auth error.

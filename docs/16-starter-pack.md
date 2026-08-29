@@ -2,19 +2,19 @@
 
 Sixteen things worth building once the core works. Each names the [pipeline pattern](09-automation.md) it uses, the non-obvious part, and the trap.
 
-These are not features to install - they are shapes. The value is seeing which pattern each maps to, because after four or five you stop needing the cookbook.
+These are not features to install - they are shapes. What matters is which pattern each maps to.
 
 🤖 **DELEGATE** each as a separate job. 👤 **YOU** approve anything that sends, spends or books.
 
 > **Build them one at a time and let each run for a week before adding the next.** Ten automations built in a weekend is ten unverified jobs, and the one that silently stopped is indistinguishable from the nine that are working.
 
-**A framing that applies throughout, and especially to the advisory ones:** the agent's job is to prepare you for a better conversation with an expert, not to be one. Where a recipe below touches health, parenting, money or law, that boundary is the design, not a disclaimer.
+**Throughout, and especially in the advisory recipes:** the agent's job is to prepare you for a better conversation with an expert, not to be one. Where a recipe below touches health, parenting, money or law, that boundary is the design, not a disclaimer.
 
 ---
 
 ## Acting in the world
 
-Start here. These are the ones that make the whole thing feel worth building.
+Start here.
 
 ### 1. Restaurant and appointment booking
 Checks availability on sites that have no API, holds a table, books the haircut, joins the waitlist.
@@ -67,7 +67,7 @@ You describe what just happened - the refusal, the meltdown, the sibling thing, 
 
 *Source discipline is the entire feature.* Parenting is a field where confident advice outruns the evidence badly, and the volume of blog content means an unconstrained model will synthesise exactly that. Instruct it explicitly: draw on developmental psychology and peer-reviewed work, name what it is drawing on, and **say plainly when the evidence is thin, contested, or extrapolated from a different age group.** "The research here is weak and here is what it does suggest" is a real answer. Confident advice with no provenance is the failure.
 
-*Ages must be live.* With more than one child, an answer that is right for the eldest is wrong for the youngest. Dates of birth in the identity file; let it compute. Advice pitched at the wrong developmental stage is worse than none - it makes you feel unreasonable for the wrong reasons.
+*Ages must be live.* With more than one child, an answer that is right for the eldest is wrong for the youngest. Dates of birth in the identity file; let it compute. Advice pitched at the wrong developmental stage is worse than none.
 
 *It must be short.* You are asking mid-frustration, one-handed. Six hundred words is useless. Ask for the concrete thing to say or do first, and the reasoning underneath only if you want it.
 
@@ -85,7 +85,7 @@ Pull your records from patient portals, suggest which markers are worth asking f
 
 For protocols, insist on evidence grading. The longevity and recovery space is built on confident extrapolation from small studies with young male cohorts. Require it to state, for any protocol it suggests: study size, population, whether it replicates, and what the effect size actually was. A protocol with a specific number attached - this many minutes, this many times a week, at this temperature - should be traceable to where the number came from, or flagged as convention rather than evidence.
 
-**Scope the protocol work to a healthy adult, explicitly.** There is a real tension in this recipe: it says "not a doctor" and then has the agent designing training and recovery protocols. For an unmedicated adult with no conditions those coexist fine. Add a medication, a cardiac history, a pregnancy or a chronic condition and protocol design *is* the clinical territory the recipe just forbade. Put the qualifier in the identity file: protocols assume a healthy adult, and any condition or medication moves protocol design into the expert conversation too.
+**Scope the protocol work to a healthy adult, explicitly.** For an unmedicated adult with no conditions those coexist fine. Add a medication, a cardiac history, a pregnancy or a chronic condition and protocol design *is* the clinical territory the recipe just forbade. Put the qualifier in the identity file: protocols assume a healthy adult, and any condition or medication moves protocol design into the expert conversation too.
 
 One practical note: automated retrieval from a patient portal may sit outside its terms of service, and health-data rules vary by jurisdiction. Check yours, or pull the records by hand and let the agent work from what you give it.
 
@@ -128,7 +128,7 @@ Things you replied to and dropped. Conversations awaiting *you*, not them.
 Take a domain where the truth is scattered across mail, statements and documents - insurance policies, subscriptions, warranties, service history, holdings - and maintain one structured record of it, updated on a schedule.
 
 **Pattern:** state-mutating gate - model composes, deterministic code writes.
-**Non-obvious:** the technique generalises further than it first appears, and the subscriptions version is more immediately useful to most people than the financial one. The discipline is identical either way: any write into a record you make decisions from needs the same [provenance gate](12-self-modification.md) as memory does. Model judgement writing directly into a record of record is the fabrication risk with a bigger blast radius.
+**Non-obvious:** the subscriptions version is more immediately useful to most people than the financial one. The discipline is identical either way: any write into a record you make decisions from needs the same [provenance gate](12-self-modification.md) as memory does. Model judgement writing directly into a record of record is the fabrication risk with a bigger blast radius.
 **Trap:** a dropped entry is far worse than an invented one and much harder to spot - an incomplete record looks exactly like a quiet month. Test for omission explicitly: assert every expected entry is present **by name**, never by count.
 
 ### 12. Live market data
@@ -168,7 +168,7 @@ Is everything actually running. See [resilience](10-resilience.md) - this is the
 
 ---
 
-**A closing bias.** The ones that earn their keep longest are the *watchers* - things that speak rarely and only when something changed. The daily digests are more fun to build and the first to become wallpaper.
+The ones that earn their keep longest are the *watchers* - things that speak rarely and only when something changed. The daily digests are more fun to build and the first to become wallpaper.
 
 ---
 

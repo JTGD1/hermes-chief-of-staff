@@ -8,7 +8,7 @@ By the end of this document silent failures become loud, your agent's accumulate
 
 ## Part M — Resilience
 
-> *Part L in the original numbering is now [LESSONS.md](../LESSONS.md) — the operating principles were pulled out of the sequence because they apply throughout rather than at one step. That is why the lettering jumps from K to M.*
+> *Part L is now [LESSONS.md](../LESSONS.md); the lettering jumps K → M.*
 
 ### M1 — One health monitor that makes silent failures *loud*
 
@@ -22,7 +22,7 @@ Build **one deterministic health monitor** - a script, **no LLM in the health de
 - **Backup freshness** - last successful off-machine backup < ~24h ago (M2, below).
 - **Disk headroom** and **open-file-descriptor headroom** - both fill silently and then break *everything* at once (see M3, below).
 
-**Three properties make this trustworthy, and each one is a lesson:**
+**Three properties make this trustworthy:**
 
 1. **Healthy = silent.** A green digest every hour trains you to ignore it, and the one red line drowns. Send nothing on a healthy run; report only what's wrong.
 2. **The dead-man's-switch - the monitor's own silence must be an alarm.** The monitor runs *on the box it's monitoring*, so if the box dies (power, network, kernel panic), the monitor dies with it and you hear *nothing* - the most dangerous outage produces the least noise. Fix: every run, ping an **external uptime service** (a free dead-man's-switch endpoint). If that service stops hearing from you, *it* alerts you. Now the box going dark is the loudest signal you get, not the quietest.
@@ -34,7 +34,7 @@ Build **one deterministic health monitor** - a script, **no LLM in the health de
 
 This is a 👤 prerequisite the monitor cannot create for itself, and it takes about five minutes.
 
-A dead-man's switch is **not** an ordinary uptime monitor. An uptime monitor calls your machine and alerts when it cannot reach it - useless here, because a home Mac is not reachable from the internet. A dead-man's switch inverts it: **your machine calls out on a schedule, and the absence of that call is the alarm.** That inversion is the whole point, and it is why this survives the failure it exists to report.
+A dead-man's switch is **not** an ordinary uptime monitor. An uptime monitor calls your machine and alerts when it cannot reach it - useless here, because a home Mac is not reachable from the internet. A dead-man's switch inverts it: **your machine calls out on a schedule, and the absence of that call is the alarm.** 
 
 [Healthchecks.io](https://healthchecks.io) has a free tier that does exactly this; Cronitor and Better Stack are equivalents. Using Healthchecks as the worked example:
 
@@ -57,7 +57,7 @@ Reference implementation: [`health_digest.py`](../skeletons/health_digest.py).
 
 ### M2 — Back it up, and verify it landed *off the machine*
 
-Your agent's entire value is its accumulated **memory, vault, decision journal, and config** - all irreplaceable, and all sitting on one box that can die, get stolen, or corrupt a disk. Back the state up to a remote (a private git repo works well) on a **daily schedule**. Three non-obvious disciplines, each learned the hard way:
+Your agent's entire value is its accumulated **memory, vault, decision journal, and config** - all irreplaceable, and all sitting on one box that can die, get stolen, or corrupt a disk. Back the state up to a remote (a private git repo works well) on a **daily schedule**. Three non-obvious disciplines:
 
 - **Verify off-machine, not by exit code.** A backup script can exit 0 having pushed *nothing* (auth expired, remote unreachable, a pre-commit hook silently blocked it). "Exit 0" is not "it's safe." Confirm the **remote's head actually matches your local head** - a fresh `ls-remote`, or better, a throwaway clone you diff. Trust the remote, not the script's self-report.
 - **Scan for secrets *before* every push, and fail on a hit.** Your backup is the exact mechanism by which a stray key or password in a committed file reaches a git host (see [security hardening](02-provider-and-security.md)). Run a byte-level secret-scan as a pre-push gate that **refuses to push** if it fires. (Byte-level - a display layer can hide the very thing you're scanning for; see [lessons](../LESSONS.md).)
@@ -175,7 +175,7 @@ EOF
 chmod +x .git/hooks/pre-push
 ```
 
-Two things in there are load-bearing and neither is obvious. **`detect`, not `protect`** - `protect --staged` is the *pre-commit* form and is silently inert at pre-push, which is the trap I fell into writing this. And **the explicit `PATH`** - hooks and scheduled jobs do not inherit your interactive shell's environment, so on Apple silicon `gitleaks` is simply not found, and without the `command -v` guard the hook would then exit 0 and wave everything through.
+Two things in there are load-bearing and neither is obvious. **`detect`, not `protect`** - `protect --staged` is the *pre-commit* form and is silently inert at pre-push. And **the explicit `PATH`** - hooks and scheduled jobs do not inherit your interactive shell's environment, so on Apple silicon `gitleaks` is simply not found, and without the `command -v` guard the hook would then exit 0 and wave everything through.
 
 Note that `cat > .git/hooks/pre-push` requires you to be in the **repository root** - the directory containing `.git` - and that the whole block including the closing `EOF` must be pasted at once.
 
@@ -193,7 +193,7 @@ git push          # this MUST be refused
 
 ✅ **Done when** the push is rejected and you see your own `ALERT: secret-shaped content detected` line.
 
-**If it pushes anyway**, in likelihood order: gitleaks has no rule for your provider's format (run `gitleaks detect --source . --no-banner` by hand - if that is also clean, the string is the problem, not the hook); the hook is not executable (`ls -l .git/hooks/pre-push` should show an `x`); or you wrote it outside the repository root. Do not move on until you have seen a refusal - an unfired gate is the failure this whole section is about, and it took me two attempts to get this hook right.
+**If it pushes anyway**, in likelihood order: gitleaks has no rule for your provider's format (run `gitleaks detect --source . --no-banner` by hand - if that is also clean, the string is the problem, not the hook); the hook is not executable (`ls -l .git/hooks/pre-push` should show an `x`); or you wrote it outside the repository root. Do not move on until you have seen a refusal. An unfired gate is the failure this section exists to prevent.
 
 Then clean up:
 
@@ -225,13 +225,13 @@ A 24/7 process leaks - file descriptors, sockets, memory - and a long-lived inte
 - **A resource watchdog on a short interval.** The daily health digest is too slow to catch a leak that exhausts within a day. Add a lightweight check every few minutes - open-FD count (and memory) vs the ceiling - that **alerts and auto-recycles *before* the wall**, not after.
 - **A max-session-age recycle.** Nothing interactive should run for weeks; recycle long-lived sessions on a schedule so leaks can't accumulate. Two guardrails are mandatory: **guarded** (skip the recycle if you're actively attached mid-task - don't kill work in progress) and **verified-after** (a recycle that kills the process and then *fails to restart it* has taken your agent offline - strictly worse than the leak it was preventing; confirm the fresh process is actually up and healthy, and alert loudly if the relaunch failed). A kill-without-confirmed-restart is the one way this "safety" mechanism becomes the outage.
 
-> ⚠️ **The attached-guard trap — read this before you ship the recycler.** "Skip if attached" is the right instinct and, taken literally, it can mean the recycler never fires once. If you work the way most people do — a persistent session you stay attached to — then *attached* is the steady state, not the exception, and the guard declines on every tick, indefinitely, while looking verified.
+> ⚠️ **The attached-guard trap.** "Skip if attached" is the right instinct and, taken literally, it can mean the recycler never fires once. If you work the way most people do — a persistent session you stay attached to — then *attached* is the steady state, not the exception, and the guard declines on every tick, indefinitely, while looking verified.
 >
 > Worse, it will look verified. Every observed run shows the guard correctly holding, which is easily recorded as the control working. It is not: **a control whose every observed run has been it declining to act has not been verified.** You have tested the guard.
 >
 > Two fixes. **Key the trigger on actual resource usage rather than elapsed age** — age is a proxy for accumulation and the proxy breaks under uneven use, where one session leaks in eight hours and another sits clean for a fortnight. And **replace "is a terminal attached" with "has there been real activity in the last few minutes"**, which is the thing you actually care about.
 >
-> For the usage-triggered path, prefer a handoff to a kill: spawn a replacement, verify it is healthy, notify, and let the human reattach when convenient. But a handoff only completes if someone acts on it — so decide in advance what happens at the higher threshold when the notification is ignored and usage is still climbing. A control that cannot complete its action without you is the same failure in a nicer costume.
+> For the usage-triggered path, prefer a handoff to a kill: spawn a replacement, verify it is healthy, notify, and let the human reattach when convenient. But a handoff only completes if someone acts on it — so decide in advance what happens at the higher threshold when the notification is ignored and usage is still climbing. 
 
 Reference implementations: [`resource_limits.py`](../skeletons/resource_limits.py) and [`session_recycler.py`](../skeletons/session_recycler.py).
 
@@ -243,7 +243,7 @@ M2 protects the agent's *knowledge* - memory, vault, journal, config - in a remo
 
 Then ask the follow-on question, which is the one that bites: **if that store is excluded from the backup, what covers it?** On a machine with no whole-disk backup configured, the answer is nothing - one disk, one copy, of the complete record of everything you have ever told your agent.
 
-That has a second-order consequence worth spelling out. If you built the provenance gate in [self-modification](12-self-modification.md), its pointers resolve *against that store*. Lose it and every provenance claim in memory becomes unverifiable - the audit trail dies with the thing it audits.
+If you built the provenance gate in [self-modification](12-self-modification.md), its pointers resolve *against that store*. Lose it and every provenance claim in memory becomes unverifiable - the audit trail dies with the thing it audits.
 
 **Add the disk layer.** Whole-machine backup to an external drive covers disk failure, corruption and deletion, needs no key-custody design, and captures everything rather than one curated subset.
 
@@ -264,7 +264,7 @@ Run `tmutil latestbackup` again a few days later. **A newer timestamp is the onl
 
 **Feed that freshness into the health monitor.** A headless machine posts its "backup drive disconnected" notification to a screen nobody looks at. Have M1 shell out to `tmutil latestbackup`, parse the date, and go RED past a threshold you choose. Without it, a backup that stopped a month ago is invisible right up until you need it.
 
-**Rehearse a restore.** A backup you have never restored from is a hypothesis. A file that was copied is not the same as a file that opens - a live database captured mid-write may be present and unusable. At minimum, run an integrity check against the copy *inside the backup*, not the live original. That is [testing](11-testing.md)'s rule applied to your last line of defence: test the mechanism, not a proxy for it.
+**Rehearse a restore.** A backup you have never restored from is a hypothesis. A file that was copied is not the same as a file that opens - a live database captured mid-write may be present and unusable. At minimum, run an integrity check against the copy *inside the backup*, not the live original. Test the mechanism, not a proxy for it.
 
 **Off-site is a further layer.** Fire and theft take the machine and the drive sitting next to it together. Deferring that is a legitimate choice; leaving it undecided is not.
 

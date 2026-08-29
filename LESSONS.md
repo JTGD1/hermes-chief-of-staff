@@ -1,6 +1,6 @@
 # Operating principles
 
-Everything here cost me something. Each one carries the incident that produced it, in a clause - partly so you can judge whether it generalises to your setup, and partly because a list of confident-sounding rules with no evidence behind it is exactly what this guide warns you about elsewhere.
+Everything here cost me something. Each one carries the incident that produced it, in a clause, so you can judge whether it generalises to your setup.
 
 Where a principle is included without an incident, it says so.
 
@@ -12,7 +12,7 @@ Where a principle is included without an incident, it says so.
 
 **A proposal needs the same bar as a fix.** It is natural to scrutinise what an agent *did* and wave through what it *suggests*.
 
-*Twice in one week I told my agent that a diagnostic command behaved a certain way. Both times I was wrong, and the second time was after I had written the law about not asserting mechanisms you have not tested. The agent settled it by running an experiment on a disposable job - which is what I should have done before opening my mouth.*
+*Twice in one week I told my agent that a diagnostic command behaved a certain way. Both times I was wrong. The agent settled it by running an experiment on a disposable job.*
 
 **Test the mechanism, not a proxy for it.** A test that asserts on an intermediate artifact - a regex matching a string, a config value, a docstring's claim - proves nothing about the runtime path, even when green.
 
@@ -78,7 +78,7 @@ Enumerate what can be *reached* first, then ask what stops each one. Enumerating
 
 **Timeout is not consent.** Decide, when you ask, whether the action needs approval. If it does, a timeout means hold - report "asked, no answer, holding" and move to other work. If it does not, do not ask at all; act, then report.
 
-*This one has a happy instance. My agent needed to change a backup allowlist, asked, got no answer inside its window, and simply held it rather than guessing - which is the behaviour you want and is not the default. Check what your tooling does on timeout: if the fallback is "use your best judgement," it converts silence into permission by design, and no amount of care at the reasoning layer fixes that.*
+*My agent needed to change a backup allowlist, asked, got no answer inside its window, and simply held it rather than guessing - which is the behaviour you want and is not the default. Check what your tooling does on timeout: if the fallback is "use your best judgement," it converts silence into permission by design, and no amount of care at the reasoning layer fixes that.*
 
 **A gate must catch the error class you actually fear.** A gate checking policy compliance and deduplication will pass a fabricated fact that is novel and compliant. Name the failure mode first, then design against *that*. The most comfortable gates test for the errors you were not worried about.
 
@@ -128,7 +128,7 @@ An external dead-man's switch, where *absence* of a signal is the alert, is the 
 
 ## 6. Exposure, cost and drift
 
-**Secrets never touch the agent.** Keys, passwords and card numbers go into a secret store or config by hand, in a shell. Anything pasted into a chat lands in context, in the provider's logs, and in your session history. *Included without an incident, deliberately: this is the one I did not want to learn from experience.*
+**Secrets never touch the agent.** Keys, passwords and card numbers go into a secret store or config by hand, in a shell. Anything pasted into a chat lands in context, in the provider's logs, and in your session history. *Included without an incident.*
 
 **Secrets and backup are in direct tension. Resolve it before you build the backup.** Either a real secret store with one bootstrap token, or a hardened config file plus a scanner that *refuses the push on a hit*.
 

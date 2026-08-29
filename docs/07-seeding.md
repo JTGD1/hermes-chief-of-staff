@@ -21,11 +21,11 @@ And when you reach document 12, come back and re-read what this session wrote to
 
 [Document 06](06-memory.md) built a knowledge architecture. It is empty.
 
-The emptiness matters more than it sounds. The one thing separating this from the chat app already on your phone is that **it already knows** - and on the day you finish document 06, it does not. A cold agent writes briefings that would suit anybody and asks you things it could have worked out. Left alone it does accumulate context, from whatever you happen to mention in whatever order you happen to mention it - over months, and the early weeks are where the thing quietly gets written off.
+The one thing separating this from the chat app already on your phone is that **it already knows** - and on the day you finish document 06, it does not. A cold agent writes briefings that would suit anybody and asks you things it could have worked out. Left alone it does accumulate context, from whatever you happen to mention in whatever order you happen to mention it - over months, and the early weeks are where the thing quietly gets written off.
 
 An hour of deliberate seeding removes most of that gap.
 
-The slow path is also slower than it looks, because **an agent that knows nothing about you cannot ask good questions either.** It does not yet know enough to know what to ask. Seeding is what breaks that loop.
+The slow path is also slower than it looks, because **an agent that knows nothing about you cannot ask good questions either.**
 
 ---
 
@@ -42,13 +42,13 @@ The instinct is to write down everything you can think of in one long file and h
 | Domain context - health, investing, property, a live project | **Vault**, one note each, plus a [pointer note](06-memory.md#retrieval-needs-a-map-not-a-search-box) | The real data lives elsewhere; the vault's job is to route you to it |
 | Decisions you have already made, and the reasoning | **Vault** | This is exactly what the decision journal is for |
 
-**Nothing from this interview goes into MEMORY.** That store is the agent's own cheat sheet - tool quirks, environment facts, corrections it has made to itself. If the interview proposes writing a fact about you there, it has misunderstood the architecture, and that is worth catching early because it tells you the routing has not landed.
+**Nothing from this interview goes into MEMORY.** That store is the agent's own cheat sheet - tool quirks, environment facts, corrections it has made to itself. If the interview proposes writing a fact about you there, it has misunderstood the architecture.
 
 The test for anything you are unsure about: **would you have to re-explain it every month?** If yes, it belongs in an always-loaded store. If you would go and look it up, it belongs in the vault.
 
-⚠️ **The failure mode of seeding is enthusiasm.** SOUL and USER are re-sent to the model on every single turn, forever, under a hard character budget. A seeding session that pours four thousand words of life story into the always-loaded layer breaks document 06's central discipline before you have used the agent once, and then charges you for it on every call thereafter. When the interview wants to write something long into an always-loaded store, that is the signal it belongs in the vault with a pointer note.
+⚠️ **The failure mode of seeding is enthusiasm.** SOUL and USER are re-sent to the model on every single turn, forever, under a hard character budget. A seeding session that pours four thousand words of life story into the always-loaded layer charges you for it on every call thereafter. When the interview wants to write something long into an always-loaded store, that is the signal it belongs in the vault with a pointer note.
 
-**Set the budget now, before the interview, so there is something to check against.** Document 06 argues for a hard character budget without naming a number, because the right number depends on your model and your context window. Somewhere around **4,000 characters for SOUL and 2,000 for USER** is a sane starting point - write down whatever you choose. The discipline is that a ceiling exists and gets checked, not that it has a particular value.
+**Set the budget now, before the interview, so there is something to check against.** The right number depends on your model and your context window. Somewhere around **4,000 characters for SOUL and 2,000 for USER** is a sane starting point - write down whatever you choose. The discipline is that a ceiling exists and gets checked, not that it has a particular value.
 
 ---
 
@@ -70,8 +70,6 @@ Use a [pointer note](06-memory.md#retrieval-needs-a-map-not-a-search-box) instea
 
 **A different and stricter bar for other people.** Your partner, your children, your colleagues and your friends did not agree to any of this. Seed what the agent needs in order to be useful about them - names, ages, what they like, when their birthdays are. Not what they told you in confidence, not their health, not their finances. You get to make this trade for yourself. You do not get to make it for them.
 
-The README's claim that [the aggregate never leaves in one piece](../README.md#why-bother-when-the-chat-apps-are-this-good) is about how little of the store any single call assembles. This list is the other half: the things that are never in the store to be assembled from.
-
 ---
 
 ## Route 1 — the interview
@@ -88,7 +86,7 @@ An hour-long session over SSH is exactly the case [document 03](03-messaging-and
 
 And **arrange to dictate.** Speaking is roughly three times faster than typing, and over an hour that is the difference between a profile and a stub. On 💻 **LAPTOP**, turn on macOS dictation (*System Settings → Keyboard → Dictation*), note the shortcut it gives you, and confirm it types into your terminal *before* the interview rather than discovering it doesn't during. If you would rather dictate from your phone, this is the one prompt worth running in the iMessage thread instead - same agent, same session store, same filing rules.
 
-Four design rules are built into the prompt, and they are the difference between a seeded agent and an abandoned questionnaire:
+Four design rules are built into the prompt:
 
 - **One question per message.** A wall of questions gets abandoned partway down.
 - **It proves it can see your calendar and mail before claiming to have read them.** A model asked what it knows about you, with no calendar tool loaded, will often produce a plausible summary rather than admit it cannot see one. At the start of a seeding session that is the worst possible first artifact.
@@ -101,9 +99,9 @@ You can stop at any point, and because it files as it goes rather than at the en
 
 ### The upgrade: two questions a day
 
-Once your morning briefing is firing on its own schedule - built back in [document 03](03-messaging-and-service.md) with [prompt 04](../prompts/04-daily-briefing.md) - this is the better version, and it is the one I would build if I were starting again.
+Once your morning briefing is firing on its own schedule - built back in [document 03](03-messaging-and-service.md) with [prompt 04](../prompts/04-daily-briefing.md) - this is the better version.
 
-Append two questions to the end of the briefing. You answer them by text, from your wrist, over the fortnight it takes. Completion is the entire game here, and thirty seconds a day beats an hour you keep deferring.
+Append two questions to the end of the briefing. You answer them by text, from your wrist, over the fortnight it takes. Thirty seconds a day beats an hour you keep deferring.
 
 The drip also produces better material. A sit-down gets you what you can recall on demand in a quiet room. The drip catches you in context - the question about how you like meetings scheduled lands on a morning when you are actually looking at your diary, and you answer it properly.
 
@@ -169,15 +167,15 @@ Verified against the providers' own documentation, August 2026 - both move, so c
 | **ChatGPT** | Profile menu → Settings → Data controls → Export, then confirm | Emailed or texted when ready. **Can take up to seven days.** The download link **expires 24 hours** after you receive it |
 | **Claude** | Settings → Privacy → Export data | Emailed link, **expires 24 hours**. Web app or desktop only - not the mobile apps |
 
-The practical consequence is the part worth acting on: **request it well before you need it - allow at least ten days if you are going through ChatGPT - and be near a computer when it lands.** Both links expire in a day, and a missed one means requesting it and waiting again. Claude's is usually much faster, but neither publishes a guarantee.
+**Request it well before you need it - allow at least ten days if you are going through ChatGPT - and be near a computer when it lands.** Both links expire in a day, and a missed one means requesting it and waiting again. Claude's is usually much faster, but neither publishes a guarantee.
 
 ### ⚠️ Never ingest the archive whole
 
-Three reasons, and the second is the one people miss.
+Three reasons.
 
 **It is unfiltered.** A year of conversation is among the most sensitive things you own, and it contains every one of the categories you just wrote a do-not-store list about.
 
-**It is full of other people's text.** Everything you ever pasted in - emails, contracts, web pages, other people's documents, error messages off a forum - is in there. Ingesting the archive wholesale imports a large body of untrusted third-party text straight into the layer the agent treats as true. Wholesale ingestion is precisely the threat [document 13](13-untrusted-input.md) exists to handle, and doing it at seeding time means the injection is already inside the fence before you have finished building the fence. If you are ever attacked through your own history, this is how.
+**It is full of other people's text.** Everything you ever pasted in - emails, contracts, web pages, other people's documents, error messages off a forum - is in there. Ingesting the archive wholesale imports a large body of untrusted third-party text straight into the layer the agent treats as true. Doing this at seeding time puts the injection inside the fence before you have finished building it ([document 13](13-untrusted-input.md)).
 
 **It is mostly noise.** Nearly all of it is ephemeral - one-off questions, code you no longer run, drafts that shipped months ago. The signal-to-token ratio is terrible, and everything you load competes for the budget.
 
@@ -205,17 +203,33 @@ Write nothing until I say yes.
 
 ✅ **Done when** it reports the authentication result, shows you a proposal per section, and has written nothing yet.
 
-⚠️ **Be honest about what is holding here.** [Prompt 05](../prompts/05-email-security.md) instructed the agent to verify senders via DKIM/DMARC rather than trusting the `From` header, which is forgeable. Sender verification is a *behavioural* rule until you have watched it fire - and by the standard this guide keeps arguing for, a rule you have only read is not a control. The thing actually protecting you on this route is structural and it is the last line of that prompt: **nothing gets filed without your approval.** Keep it that way. Memory is the highest-value target on the machine, because anything written there shapes every future answer.
+⚠️ **What is actually holding here.** [Prompt 05](../prompts/05-email-security.md) instructed the agent to verify senders via DKIM/DMARC rather than trusting the `From` header, which is forgeable. Sender verification is a *behavioural* rule until you have watched it fire, and a rule you have only read is not a control. The thing actually protecting you on this route is structural and it is the last line of that prompt: **nothing gets filed without your approval.** Keep it that way. Memory is the highest-value target on the machine, because anything written there shapes every future answer.
 
-That friction is the point: this is the one seeding route where a stranger gets a vote on what your agent believes.
+This is the one seeding route where a stranger gets a vote on what your agent believes.
 
 ---
 
+## Seeded facts go stale, and the always-loaded ones fail loudest
+
+Two failures turned up within six weeks of seeding, both in the always-loaded layer.
+
+A family member born a few weeks before seeding was missing from a profile written the day before, and had to be corrected reactively when I noticed. A home address left stale after a move produced a confidently wrong recommendation, caught only because I pushed back on it.
+
+Neither is a retrieval failure. Both are static text, seeded once and never re-verified.
+
+Procedural rules keep earning their place: approval gates, no-deletion, verification discipline. They describe how to behave, and behaviour does not expire. Facts about your life expire constantly, and the always-loaded layer is exactly where an expired one does most damage. It is in every call, asserted with the same confidence as everything else, and nothing in the system knows it is wrong.
+
+So build refresh in from the start:
+
+- Put a **last-verified date** on every block of durable personal fact in SOUL and USER.
+- Pick the three or four that genuinely change - address, household, employer, anything with a date attached - and put them on a quarterly review. A scheduled job that texts you the current contents and asks "still true?" costs almost nothing and uses the machinery from [document 09](09-automation.md).
+- When you correct a fact, log the correction to the vault. A fact that has gone stale once will go stale again, and the log is what tells you which ones those are.
+
 ## Verify it took
 
-Four tests. **Start a fresh 🤖 HERMES session first** - a session that has just been through the interview still holds all of it in context and will pass everything below without retrieving anything at all. Testing against the warm session is the same trap as verifying a resource-limit fix in a fresh process while the broken one keeps running ([lessons](../LESSONS.md)): you prove the wrong thing.
+Four tests. **Start a fresh 🤖 HERMES session first** - a session that has just been through the interview still holds all of it in context and will pass everything below without retrieving anything at all. Testing against the warm session proves the wrong thing.
 
-1. **A retrieval with no shared keyword.** 🤖 HERMES. Document 06's own test - ask something whose answer is in the seed but shares no word with it. ✅ **Done when** it surfaces the right note *and can name the tag it matched*. If it cannot name a tag, seeding wrote notes without updating the tag map, and that is what to fix before anything else.
+1. **A retrieval with no shared keyword.** 🤖 HERMES. This test assumes you built the retrieval logging [document 06](06-memory.md) asks for. Build it now rather than reconstructing six weeks of history later. Document 06's own test - ask something whose answer is in the seed but shares no word with it. ✅ **Done when** it surfaces the right note *and can name the tag it matched*. If it cannot name a tag, seeding wrote notes without updating the tag map, and that is what to fix before anything else.
 
 2. **A budget check, measured by you rather than reported by it.** A model's own character count is a claim, not a measurement. Ask 💬 ASSISTANT for the paths of the always-loaded stores if you don't have them, then:
 
@@ -236,8 +250,6 @@ Four tests. **Start a fresh 🤖 HERMES session first** - a session that has jus
    ```
 
    ✅ **Done when** every hit is something you deliberately allowed - a date, a phone number you meant to store - and nothing on your do-not-store list appears. Then, as a *second* layer, ask the agent for one excluded item and confirm it says plainly that it does not have it.
-
-Test 4 is the one it is easiest to skip, and it is the only one that checks the decision you made at the top of this document.
 
 ---
 

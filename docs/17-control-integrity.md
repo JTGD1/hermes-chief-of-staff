@@ -84,7 +84,7 @@ Two things to get right if you build it:
 
 ## 4. Worked example: a control asserted one layer too high
 
-This one is mine, found by audit rather than design, and it is the most useful mistake in this guide because everything about it looked correct.
+Everything about this one looked correct, which is why only an audit found it.
 
 The registry recorded per-job tool scoping as the control restricting what automated jobs can reach. True, verifiable against live config, and enforced. Then a separate question - *which sites hold a live authenticated session that could transact?* - turned up five, two of them entirely dormant. Fine so far.
 
@@ -96,9 +96,9 @@ Three things generalise:
 - **A path with no agent in it has no agent-level controls.** Anything that bypasses the model to act directly - a script, a webhook, a scheduled shell job - bypasses everything you enforce at the model's boundary along with it. These paths are easy to forget precisely because they are the reliable ones.
 - **Enumerating the assets found it; enumerating the controls never would have.** Listing what could be reached, and only then asking what stops each one, is the direction that surfaces this. The reverse direction - listing controls and confirming they work - confirms a true fact about an irrelevant control.
 
-The two dormant sessions were closed immediately - nothing referenced them, so it cost nothing, and the audit's first return was deleting two of the five things it found.
+The two dormant sessions were closed immediately - nothing referenced them, so it cost nothing.
 
-**One design trap, found while specifying the replacement.** An allowlist at the navigation layer blocks the agent from reaching transacting sites. But the standing approval rule exists precisely so that *when you say yes*, the thing can proceed - and a control that blocks the approved path too is not a control, it is an outage with good intentions. So the allowlist needs a bypass, and the bypass is the whole design.
+**One design trap in the replacement.** An allowlist at the navigation layer blocks the agent from reaching transacting sites. But the standing approval rule exists precisely so that *when you say yes*, the thing can proceed - and a control that blocks the approved path too is not a control, it is an outage with good intentions. So the allowlist needs a bypass, and the bypass is the whole design.
 
 Get it wrong and you have built nothing: a bypass the agent can invoke on its own reasoning is just the old behaviour with extra steps. The shape that works is the same one the [provenance gate](12-self-modification.md) uses - **the human's approval mints the permission; the agent can only consume it.** Concretely: scoped to one target, expiring in minutes, single-use, consumed on first navigation, and logged. The agent can never create one, only spend one that already exists.
 
@@ -153,4 +153,4 @@ specifically the "not currently controlled" list, before any of it is wired in.
 ## Next
 **Run now:** the prompt inline in this document. Ask for the "not currently controlled" list before anything is wired in.
 
-**That is the end of the guide.** The operating principles behind all of it are in [LESSONS.md](../LESSONS.md); what is actually running in my own system, and four failures written up honestly, are in [FIELD-NOTES.md](../FIELD-NOTES.md).
+**That is the end of the guide.** The operating principles behind all of it are in [LESSONS.md](../LESSONS.md); what is actually running in my own system, and four documented failures, are in [FIELD-NOTES.md](../FIELD-NOTES.md).

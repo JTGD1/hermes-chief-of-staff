@@ -8,7 +8,7 @@ By the end of this document you have a model-selection policy with privacy first
 
 ## Part J — Cost governance
 
-Running everything on your best model is the cost mistake everyone warns about. That mistake is real, and in my own usage data it was not the largest one - cadence was. Fix both, in that order.
+Running everything on your best model is the cost mistake everyone warns about. It is real, but cadence usually costs more. Fix both, in that order.
 
 **Three-gate model choice (in strict order):**
 

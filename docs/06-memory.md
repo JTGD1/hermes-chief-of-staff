@@ -38,7 +38,7 @@ A single flat memory file gets you 80% of the value. At scale, use **distinct st
 
 ## Retrieval needs a map, not a search box
 
-Storage is the easy half. The half that determines whether any of this is useful is whether the agent can *find* the right note when you have not told it where to look.
+What determines whether any of this is useful is whether the agent can *find* the right note when you have not told it where to look.
 
 Keyword search cannot do this. Grep requires you to already know the keyword - which means the agent can only surface what you can already name. Ask *"what should I know about my investments"* and a keyword search returns notes containing the word "investments", not the notes about your holdings, your accounts and the decision you deferred last quarter. None of those necessarily contain the word.
 
@@ -46,7 +46,7 @@ Three cheap layers fix it.
 
 **1. A tag map, resident at session start.** One small file - every tag, a one-line definition, a count, a last-used date - read *in full* at the start of every session. Budget it to a couple of thousand tokens; if it grows past that, tighten the definitions rather than dropping tags.
 
-This is the load-bearing piece and everything else is bookkeeping. The agent holds a map of the **shape of what it knows** before you ask anything, so it can route by concept rather than by string match.
+The agent holds a map of the **shape of what it knows** before you ask anything, so it can route by concept rather than by string match.
 
 **2. A thin index per tag.** One file per tag, containing one-line pointers - date, title, one-line descriptor, path - never content. Reading a whole tag's index stays cheap, which is what lets the agent see *everything* on a topic and then choose, rather than seeing what matched a word.
 
@@ -54,7 +54,7 @@ The retrieval order becomes: match the request against the tag map → read the 
 
 Cost is flat whether the store holds 150 notes or 1,500.
 
-**3. Pointer notes, so the vault routes over everything.** This is the part that makes the whole thing work for real questions, and it is the part usually missed.
+**3. Pointer notes, so the vault routes over everything.**
 
 Your actual information does not live in the vault. It is in project folders, spreadsheets, your identity file, your mail. A map over vault notes alone routes you to *notes about* a topic, not to where the data is.
 

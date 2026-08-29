@@ -8,7 +8,7 @@ By the end of this document you can text the agent from your phone and get a rep
 
 ## Part F — iMessage via BlueBubbles
 
-**👤 YOU.** Apple ID sign-in, GUI permission grants, and typing the BlueBubbles password by hand - an agent can't do these, and must never handle the password. This is the fiddliest part; the gotchas below are where people get stuck.
+**👤 YOU.** Apple ID sign-in, GUI permission grants, and typing the BlueBubbles password by hand - an agent can't do these, and must never handle the password. This is the fiddliest part.
 
 1. **Create the agent's Apple ID** using the dedicated Google account from [the prerequisites](01-foundation.md#prerequisites) - the same `yourname.agent@gmail.com` that will also send its mail. Sign into **Messages** on the Mac with it, **not** your personal Apple ID. That address is how you will text the agent, and it is the one contact you and it share.
 2. **Install** [**BlueBubbles**](https://bluebubbles.app) **Server** on the Mac, then grant it two macOS permissions. Neither is optional and neither is granted by the installer:
@@ -71,9 +71,7 @@ After enabling, tick "Messages Private API," **quit Messages** so BlueBubbles ca
 
 ### The Apple ID snags nobody warns you about
 
-The fiddliest part of the whole build, and none of it is documented well.
-
-- **The trusted phone number is fine to share, but the *receiving addresses* are not.** A fresh Apple ID demands a trusted phone number for two-factor, and **your own number works** - Apple publishes no restriction on using one number across accounts, and it is what I did. You do not need a second SIM. The cost is that your phone gets the agent's verification codes, which is mildly annoying and no more.
+- **The trusted phone number is fine to share, but the *receiving addresses* are not.** A fresh Apple ID demands a trusted phone number for two-factor, and **your own number works** - Apple publishes no restriction on using one number across accounts. You do not need a second SIM. Your phone will receive the agent's verification codes.
 
   **The setting that actually matters is one screen further on.** On the agent machine, in *Messages → Settings → iMessage*, check the list of addresses the agent's account will **receive** at. If your personal phone number is enabled there, messages sent to *you* start arriving on the mini. Turn everything off except the agent's own email address. This is a two-second toggle and a genuinely confusing failure if you miss it.
 - **iMessage activation can take hours, and fails silently.** A brand-new Apple ID often sits in "waiting for activation" with no error. It usually resolves by itself; if it does not, signing out of iMessage and back in, or toggling it off and on in *Settings → Messages*, is the standard fix. Do not start debugging the bridge until iMessage is confirmed active on that account.
@@ -107,7 +105,7 @@ Review the result. The briefing job uses the ready-made [briefing prompt](../pro
 
 1. **Install the gateway as a launchd service** so it auto-starts on login and auto-restarts on crash - this is what makes it survive reboots. Note that launchd restarts a process that *crashes*, but not one that *hangs* - a hung-but-alive gateway needs a separate watchdog ([resilience](10-resilience.md)).
 2. **Build a morning briefing** as a scheduled job (cron) that reads your calendar + email and texts you a summary at a fixed time. Run it on a **cheap model** (it's summarisation - see [cost governance](08-cost.md)). Confirm it **actually fires on its own schedule** at least once - a manual test-fire doesn't count (see "BUILT vs LIVE" in [lessons](../LESSONS.md)).
-3. **Have your first conversation, in both directions.** This is the moment the thing becomes real, and it is easy to skip past.
+3. **Have your first conversation, in both directions.**
 
    - **By text:** message the agent's number from your phone. You should get a reply. This is the path you will use ninety percent of the time.
    - **In a terminal:** SSH in as the agent user and start an interactive session (your harness will have a command for this - the one you ran `doctor` with). This is where you paste the [prompts](../prompts/README.md), because they are long and multi-paragraph, and where you do configuration work.

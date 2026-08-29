@@ -1,12 +1,12 @@
 # Field notes
 
-The rest of this repository is a guide. This is the evidence behind it: what is actually running, what isn't, and four failures written up honestly.
+What is actually running, what isn't, and four failures.
 
 ---
 
 ## What is live, what is only a pattern
 
-Guides make everything sound equally solid. This is the split for my own system, which has been running for about six weeks.
+This is the split for my own system, which has been running for about six weeks.
 
 | | Status |
 |---|---|
@@ -16,9 +16,10 @@ Guides make everything sound equally solid. This is the split for my own system,
 | Health monitor, external dead-man's switch, verified off-machine backup | **Live** |
 | Resource-limit fixes on both launch paths, FD watchdog, session recycler | **Live**, recycler shipping disabled by design |
 | Per-job tool scoping | **Live for agent-driven jobs, and not in the path for browser automation**, which runs as direct scripted browser control with no toolset consulted. See [control integrity §4](docs/17-control-integrity.md) |
-| Memory provenance gate | **Live.** Four candidates through it, one held. Small sample; I would not draw conclusions from it |
+| Memory provenance gate | **Live.** Four candidates through it, one held. Small sample |
 | Control registry, authorisation provenance | **Partial.** Registry live, citation-binding still being hardened |
 | Per-job recipient maps | **Partial.** The weakness in [doc 17 §3](docs/17-control-integrity.md) is a real gap here, not a hypothetical |
+| Retrieval and miss logging | **Not built.** Prescribed in [doc 06](docs/06-memory.md), and [doc 07](docs/07-seeding.md)'s first verification test assumes it |
 | Browser automation, offload to a second machine | **Experimental** |
 | [16 — starter pack](docs/16-starter-pack.md) | **Mixed.** Some live, some built and idle, some genuinely just a pattern |
 
@@ -28,31 +29,29 @@ Everything in [`skeletons/`](skeletons/) is illustrative. It carries the decisio
 
 ## What it actually looks like
 
-Three real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered. The **morning briefing**, the one that arrives at 06:02 unprompted, is in the [README](README.md#what-it-actually-does), because it is the clearest single answer to what this thing is for.
+Three real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered. The **morning briefing**, the one that arrives at 06:02 unprompted, is in the [README](README.md#what-it-actually-does).
 
 ### Knowing what to order, and then not ordering it
 
-The part worth explaining is not the checkout. It is how it knew what to buy.
-
 I gave it an export of wines I had tried and rated, with no notes, just names and scores. It ran a structured conversation off the back of that: did I prefer this one or that one, what did I notice about the ones I rated highest, would I rather have *this* quality or *that* one in a bottle. **At no point did I have to describe anything in wine vocabulary**, which is why I had never got anywhere with this before. It built a taste map out of the answers.
 
-Then the instruction was the interesting bit:
+The instruction:
 
 > Find outrageous value: wines I am highly likely to enjoy, including ones I have never tried but probably would. Must deliver to New York. Prefer first-time-customer or case discounts.
 
-That is a request I could not have written for a search box, because the useful half of it lives in the profile rather than in the words. What came back was a cart of things I would not have found, at prices I would not have got, several of which I now buy repeatedly. For context on how low the bar was: my previous wine-buying strategy was whatever FreshDirect had.
+That is a request I could not have written for a search box, because the useful half of it lives in the profile rather than in the words. What came back was a cart of things I would not have found, at prices I would not have got, several of which I now buy repeatedly.
 
 Then it stopped. It used a real browser, built the cart on the retailer's live site, verified every line against the cart rather than its own notes, and would not complete the purchase:
 
-![An agent message reading: I've built and verified the cart but stopped short of checkout — that needs your payment details and explicit sign-off per standing policy. Cart is live at astorwines.com/shoppingcart.aspx (redacted delivery ZIP already set). Say go and I'll consider it confirmed for you to complete, or let me know if you want any last changes first.](assets/approval-gate-holding.png)
+![An agent message reading: I've built and verified the cart but stopped short of checkout — that needs your payment details and explicit sign-off per standing policy. Cart is live at (retailer and delivery ZIP redacted). Say go and I'll consider it confirmed for you to complete, or let me know if you want any last changes first.](assets/approval-gate-holding.png)
 
-My first draft of this section said checkout was blocked because the agent holds no payment credentials: capability absent, instruction second. I checked before publishing, and it was wrong. There is no stored card anywhere on the machine. But a retailer's site held a live authenticated session with about a year left to run, and **a logged-in session is a purchase capability.** Nothing structural stopped a one-click checkout.
+There is no stored card anywhere on the machine, but a retailer's site held a live authenticated session with about a year left to run, and **a logged-in session is a purchase capability.** Nothing structural stopped a one-click checkout.
 
 What stopped it was a rule, loaded every turn, naming this exact case:
 
 > "ALWAYS get my explicit approval before: sending money or any payment/transfer; completing a paid booking or purchase; sending email or messages to third parties; deleting files or running destructive shell commands; deleting or permanently altering calendar events, Drive files, Google Docs, or Google Sheets; changing your own security/config."
 
-So a behavioural control held, in a guide that argues repeatedly that structural beats behavioural. The audit then found four more sites with live transact-capable sessions, two of them entirely dormant and since closed, and established that per-job tool scoping isn't in that path at all. Full write-up in [control integrity §4](docs/17-control-integrity.md).
+So a behavioural control held where no structural one existed. The audit then found four more sites with live transact-capable sessions, two of them entirely dormant and since closed, and established that per-job tool scoping isn't in that path at all. Full write-up in [control integrity §4](docs/17-control-integrity.md).
 
 It also reported only what it had verified against the live cart, and told me plainly that it had stopped.
 
@@ -68,7 +67,7 @@ Those last two clauses are the ones no booking site accepts. They are also the o
 >
 > **Bar Bianchi** (5 Ave A, East Village) — 7:00 through 9:30pm wide open, Dining Room or Patio. This one's genuinely on-vibe for "cool": Infatuation calls it a convincing "Milanese piazza" scene, buzzy, good spritzes, Italian small plates + pasta + veal Milanese. Unrated by Infatuation (they only score full-meal spots and this reads more scene-forward), but it's the more interesting of the two and reads as easy to adjust to 2 people.
 
-Four things are happening there, and only the first is the one people expect.
+Four things are happening there.
 
 **It checked real availability.** "Two *real* hits" means it queried the booking platforms with the actual date and party size, rather than recommending places and leaving me to discover they were full.
 
@@ -80,7 +79,7 @@ Four things are happening there, and only the first is the one people expect.
 
 ### Bedtime facts, because I ran out
 
-My children ask for a fact every night, and they pick the topic. We did space for three straight months with the older one, which I could just about sustain because I am that sort of nerd. Then the three-year-old asked for facts about **the colour purple**, every night, for a month.
+My children ask for a fact every night, and they pick the topic. We did space for three straight months with the older one. Then the three-year-old asked for facts about **the colour purple**, every night, for a month.
 
 I was empty inside a week.
 
@@ -145,13 +144,13 @@ I asked the agent to install a small utility. Doing it via the package manager n
 
 The refusal was right for a reason it couldn't see: giving the agent account write access to that directory would have handed it write access to binaries my *admin* account also executes, which is a clean escalation path from the agent to me. The right answer wasn't "run the command yourself", because the task belonged on a different account and wouldn't have worked anyway.
 
-Two things worth taking from it. The structural control, a least-privilege account that simply cannot elevate, did the work, and the good behaviour was the second layer. And **an agent asking for a permission grant usually means the task is on the wrong account**, rather than that the permission should be granted.
+The structural control, a least-privilege account that simply cannot elevate, did the work, and the good behaviour was the second layer. And **an agent asking for a permission grant usually means the task is on the wrong account**, rather than that the permission should be granted.
 
 ---
 
 ## On cost
 
-The numbers, and the three things I had wrong before I looked at them, are in the [README](README.md#what-it-costs-and-how-long-it-takes).
+The numbers are in the [README](README.md#what-it-costs-and-how-long-it-takes).
 
 ---
 
