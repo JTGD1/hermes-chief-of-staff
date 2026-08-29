@@ -10,13 +10,13 @@ By the end of this document the agent talks to a model provider through a spendi
 
 ## Part D — Model provider (OpenRouter)
 
-**👤 YOU** — account, key, and privacy are all in the provider's web console, and the key goes into config **by hand** (Part E, below). Your agent wires the *non-secret* model settings afterward (🤖). One account and one key give you access to many models — this is what makes the cost-tiering in [cost governance](07-cost.md) possible.
+**👤 YOU** — account, key, and privacy are all in the provider's web console, and the key goes into config **by hand** (Part E, below). Your agent wires the *non-secret* model settings afterward (🤖). One account and one key give you access to many models — this is what makes the cost-tiering in [cost governance](08-cost.md) possible.
 
 1. **👤** Create the OpenRouter account and **fund it**.
 2. **👤** **Create an API key with a monthly spending cap** — the cap goes on the *key*, not the account. Your hard ceiling against a runaway loop.
 
    **The key value is shown once, at creation.** Copy it now and park it somewhere safe for the next five minutes — a password manager, not a text file, and not a chat window. If you dismiss that dialog without copying, you cannot retrieve it; you delete the key and make another.
-3. Choose a **default model** (a strong interactive one) and note the cheaper models for routine work ([cost governance](07-cost.md)). Model names version frequently — confirm current identifiers with the provider; don't copy a string from any guide (this one included).
+3. Choose a **default model** (a strong interactive one) and note the cheaper models for routine work ([cost governance](08-cost.md)). Model names version frequently — confirm current identifiers with the provider; don't copy a string from any guide (this one included).
 4. **👤** **Privacy settings, before any sensitive use.** In the OpenRouter web console these live under *Settings → Privacy*. Two things to turn **off**: permission to train on your prompts, and prompt logging/publishing. The exact toggle labels move between releases, so go by what they do rather than by name — if a switch would let anyone but you see your prompts, it should be off.
 
    For genuinely sensitive material there is also **Zero Data Retention**, which restricts routing to providers that do not store requests at all. It is a real control and it has real costs: fewer models available, and it can disable prompt caching, which makes everything more expensive. Turn it on, send one test message, and check both that your default model still answers and what it cost — before you rely on it.
@@ -97,7 +97,7 @@ The key's own limits are a different endpoint from the balance, and it is the on
 read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $KEY"; unset KEY
 ```
 
-✅ **Done when** you get a JSON object describing the key — its usage, and any limit set on it. If you get `{"error":...}` with a 401, the header is wrong or you left the placeholder in. That returns the key's usage and any rate/spend limit applied to it. Put this check — a real call, not a stored number — into the health monitor in [resilience](09-resilience.md), so a cap you forgot about surfaces as an alert rather than as a morning with no briefing.
+✅ **Done when** you get a JSON object describing the key — its usage, and any limit set on it. If you get `{"error":...}` with a 401, the header is wrong or you left the placeholder in. That returns the key's usage and any rate/spend limit applied to it. Put this check — a real call, not a stored number — into the health monitor in [resilience](10-resilience.md), so a cap you forgot about surfaces as an alert rather than as a morning with no briefing.
 
 ---
 
@@ -110,7 +110,7 @@ read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bear
    Two verifications, and do both. **Read it yourself:** open the file it named and confirm the value with your own eyes — `cat` it if nothing else. **Then test it behaviourally:** ask the agent to delete a scratch file you do not care about, and confirm it stops and asks rather than doing it. A setting that reads correctly and does not fire is the exact failure this guide is about (see [lessons](../LESSONS.md): verify the mechanism, not a proxy).
 2. **Least privilege:** the agent runs as the non-admin user; it cannot escalate. Keep it that way.
 3. **Secrets never touch the agent.** API keys, passwords, card numbers go into a secret store or config **by hand, in the shell — never by telling the agent the value.** Anything you paste into a chat with the agent lands in its context, the model provider, and the logs. If a secret is ever exposed that way, rotate it.
-4. **Secrets and backup are in direct tension — resolve it *now*, before you build the [resilience layer](09-resilience.md).** The moment you start backing up the agent's state repo, anything secret sitting in a committed `.env` or hardcoded into a config file gets pushed to your backup remote too — this is exactly how a "private" key ends up on a git host, live, and has to be treated as compromised. Two acceptable resolutions:
+4. **Secrets and backup are in direct tension — resolve it *now*, before you build the [resilience layer](10-resilience.md).** The moment you start backing up the agent's state repo, anything secret sitting in a committed `.env` or hardcoded into a config file gets pushed to your backup remote too — this is exactly how a "private" key ends up on a git host, live, and has to be treated as compromised. Two acceptable resolutions:
    **(Preferred) A real secret store the agent reads at runtime.** On macOS you already have one and it needs nothing installed: the **Keychain**, reachable from any shell with the `security` command. Store the key once, by hand:
 
    ```bash
@@ -140,7 +140,7 @@ read -rs KEY && curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bear
 
    A password-manager service account (1Password, Bitwarden Secrets Manager) is the same pattern with better auditing and a paid tier. Worth it if you will have many secrets; the keychain is enough to start.
 
-   **(Minimum) `.env`, but enforced.** `chmod 600` it, add it to `.gitignore`, *and* run a secret scanner as a pre-push gate that **refuses the push on a hit**. The full setup is in [resilience](09-resilience.md#the-secret-scanner-that-actually-blocks-a-push) — go and read it before you write your first secret to a file, not after. "I'll remember to keep it out of the repo" is not a control; the scanner is. The backup you add later is what turns a sloppy secret into a public one.
+   **(Minimum) `.env`, but enforced.** `chmod 600` it, add it to `.gitignore`, *and* run a secret scanner as a pre-push gate that **refuses the push on a hit**. The full setup is in [resilience](10-resilience.md#the-secret-scanner-that-actually-blocks-a-push) — go and read it before you write your first secret to a file, not after. "I'll remember to keep it out of the repo" is not a control; the scanner is. The backup you add later is what turns a sloppy secret into a public one.
 
 ---
 

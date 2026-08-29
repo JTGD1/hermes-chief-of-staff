@@ -243,7 +243,7 @@ M2 protects the agent's *knowledge* — memory, vault, journal, config — in a 
 
 Then ask the follow-on question, which is the one that bites: **if that store is excluded from the backup, what covers it?** On a machine with no whole-disk backup configured, the answer is nothing — one disk, one copy, of the complete record of everything you have ever told your agent.
 
-That has a second-order consequence worth spelling out. If you built the provenance gate in [self-modification](11-self-modification.md), its pointers resolve *against that store*. Lose it and every provenance claim in memory becomes unverifiable — the audit trail dies with the thing it audits.
+That has a second-order consequence worth spelling out. If you built the provenance gate in [self-modification](12-self-modification.md), its pointers resolve *against that store*. Lose it and every provenance claim in memory becomes unverifiable — the audit trail dies with the thing it audits.
 
 **Add the disk layer.** Whole-machine backup to an external drive covers disk failure, corruption and deletion, needs no key-custody design, and captures everything rather than one curated subset.
 
@@ -264,7 +264,7 @@ Run `tmutil latestbackup` again a few days later. **A newer timestamp is the onl
 
 **Feed that freshness into the health monitor.** A headless machine posts its "backup drive disconnected" notification to a screen nobody looks at. Have M1 shell out to `tmutil latestbackup`, parse the date, and go RED past a threshold you choose. Without it, a backup that stopped a month ago is invisible right up until you need it.
 
-**Rehearse a restore.** A backup you have never restored from is a hypothesis. A file that was copied is not the same as a file that opens — a live database captured mid-write may be present and unusable. At minimum, run an integrity check against the copy *inside the backup*, not the live original. That is [testing](10-testing.md)'s rule applied to your last line of defence: test the mechanism, not a proxy for it.
+**Rehearse a restore.** A backup you have never restored from is a hypothesis. A file that was copied is not the same as a file that opens — a live database captured mid-write may be present and unusable. At minimum, run an integrity check against the copy *inside the backup*, not the live original. That is [testing](11-testing.md)'s rule applied to your last line of defence: test the mechanism, not a proxy for it.
 
 **Off-site is a further layer.** Fire and theft take the machine and the drive sitting next to it together. Deferring that is a legitimate choice; leaving it undecided is not.
 
@@ -279,4 +279,4 @@ Run `tmutil latestbackup` again a few days later. **A newer timestamp is the onl
 
 **That completes the core build.** You now have an agent you could reasonably leave running. Everything after this is about keeping it honest.
 
-**Go to:** [10 — Testing and verification](10-testing.md) — the regression net, and how to prove a fix actually works.
+**Go to:** [11 — Testing and verification](11-testing.md) — the regression net, and how to prove a fix actually works.

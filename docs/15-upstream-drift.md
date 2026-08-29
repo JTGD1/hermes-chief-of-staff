@@ -1,4 +1,4 @@
-# 14 — Upstream drift
+# 15 — Upstream drift
 
 By the end of this you will have a scheduled process that tells you which upstream fixes you are missing, ranks them by risk separately from difficulty, and never merges anything without you.
 
@@ -64,9 +64,9 @@ The obvious approach scores each commit on one axis — *can I merge this cleanl
 
 ## The discipline around taking one
 
-**Verify security-relevant commits empirically before merging.** Not by reading the message, and not by reading the diff alone — construct the input the guard is supposed to catch and confirm the patched version still catches it. This is [testing](10-testing.md)'s rule applied to someone else's code: test the mechanism, not the claim about it.
+**Verify security-relevant commits empirically before merging.** Not by reading the message, and not by reading the diff alone — construct the input the guard is supposed to catch and confirm the patched version still catches it. This is [testing](11-testing.md)'s rule applied to someone else's code: test the mechanism, not the claim about it.
 
-**One at a time, with the suite green between each.** A batch that breaks something gives you no signal about which commit did it. This is also why [testing](10-testing.md) comes first: *"cherry-pick under review, testing each"* is meaningless advice without a test command.
+**One at a time, with the suite green between each.** A batch that breaks something gives you no signal about which commit did it. This is also why [testing](11-testing.md) comes first: *"cherry-pick under review, testing each"* is meaningless advice without a test command.
 
 **Reject with a reason, and write it down.** A commit you decided not to take will reappear in every subsequent delta forever unless you record the decision. Keep a triage state file: what you have seen, what you took, what you rejected and why.
 
@@ -118,4 +118,4 @@ show me that result alongside the diff.
 ## Next
 **Run now:** the prompt inline in this document, on whatever cadence you settle on.
 
-**Go to:** [15 — Starter pack](15-starter-pack.md) — sixteen things worth building, and the trap inside each one.
+**Go to:** [16 — Starter pack](16-starter-pack.md) — sixteen things worth building, and the trap inside each one.

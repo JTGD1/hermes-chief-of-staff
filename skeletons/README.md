@@ -6,7 +6,7 @@
 >
 > Copying one of these into a cron job and enabling it would be a mistake. Read it, understand why each guard is there, then build the equivalent for your own system and test it.
 
-Illustrative, sanitised skeletons for the [resilience layer](../docs/09-resilience.md).
+Illustrative, sanitised skeletons for the [resilience layer](../docs/10-resilience.md).
 
 **🤖 DELEGATE** — hand these to your agent as the starting shape, then review what it produced against the notes in each file.
 
@@ -16,13 +16,13 @@ Illustrative, sanitised skeletons for the [resilience layer](../docs/09-resilien
 
 | Skeleton | Covers | Section |
 | --- | --- | --- |
-| [`resource_limits.py`](resource_limits.py) | launchd resource limits + the two-launch-paths `ulimit` fix | [M3 — resource hygiene](../docs/09-resilience.md) |
-| [`health_digest.py`](health_digest.py) | The no-LLM health-check loop (RED-only, with dead-man's-switch) | [M1 — health monitor](../docs/09-resilience.md) |
-| [`backup.py`](backup.py) | The backup flow (secret-scan gate → push → verify remote HEAD, not exit code) | [M2 — backup](../docs/09-resilience.md) |
-| [`session_recycler.py`](session_recycler.py) | The session recycler (attached-guard + verified-after-relaunch) | [M3 — resource hygiene](../docs/09-resilience.md) |
-| [`provenance_gate.py`](provenance_gate.py) | The deterministic gate between model judgement and a permanent write | [11 — self-modification](../docs/11-self-modification.md) |
+| [`resource_limits.py`](resource_limits.py) | launchd resource limits + the two-launch-paths `ulimit` fix | [M3 — resource hygiene](../docs/10-resilience.md) |
+| [`health_digest.py`](health_digest.py) | The no-LLM health-check loop (RED-only, with dead-man's-switch) | [M1 — health monitor](../docs/10-resilience.md) |
+| [`backup.py`](backup.py) | The backup flow (secret-scan gate → push → verify remote HEAD, not exit code) | [M2 — backup](../docs/10-resilience.md) |
+| [`session_recycler.py`](session_recycler.py) | The session recycler (attached-guard + verified-after-relaunch) | [M3 — resource hygiene](../docs/10-resilience.md) |
+| [`provenance_gate.py`](provenance_gate.py) | The deterministic gate between model judgement and a permanent write | [12 — self-modification](../docs/12-self-modification.md) |
 
-> ⚠️ `session_recycler.py` ships with an attached-session guard that can mean it never fires once. Read the trap in [M3](../docs/09-resilience.md) before enabling it.
+> ⚠️ `session_recycler.py` ships with an attached-session guard that can mean it never fires once. Read the trap in [M3](../docs/10-resilience.md) before enabling it.
 
 ## Reading them
 

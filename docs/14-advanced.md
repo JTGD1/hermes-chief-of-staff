@@ -1,4 +1,4 @@
-# 13 — Advanced: web, browser, offload, second profiles
+# 14 — Advanced: web, browser, offload, second profiles
 
 By the end of this you will have real web reading rather than search snippets, a persistent browser your agent can drive, a sandbox for heavy work, and a second agent for someone else in the household — plus the resource and isolation traps each one brings.
 
@@ -38,7 +38,7 @@ Rules:
   text to a file; reasoning happens in a stage with no shell and no network.
 ```
 
-That last rule is [untrusted input](12-untrusted-input.md) applied here. A web page is attacker-controlled by definition.
+That last rule is [untrusted input](13-untrusted-input.md) applied here. A web page is attacker-controlled by definition.
 
 ---
 
@@ -58,7 +58,7 @@ The important design choice: **run the browser as a long-lived daemon holding yo
 
 **Never let tab cleanup touch the profile directory.** The profile is where your logins live. A cleanup routine that clears cookies or resets the profile has just logged you out of everything, and you will re-authenticate twenty sites by hand.
 
-**It leaks file descriptors, relentlessly.** A keep-alive browser daemon accumulates renderer processes and tabs for weeks — hundreds of open descriptors, months old, invisible until the machine hits a limit and everything fails at once. Cull idle tabs on a schedule, recycle the daemon periodically, and put its descriptor count in the [health monitor](09-resilience.md). This is the single most common cause of an agent machine falling over.
+**It leaks file descriptors, relentlessly.** A keep-alive browser daemon accumulates renderer processes and tabs for weeks — hundreds of open descriptors, months old, invisible until the machine hits a limit and everything fails at once. Cull idle tabs on a schedule, recycle the daemon periodically, and put its descriptor count in the [health monitor](10-resilience.md). This is the single most common cause of an agent machine falling over.
 
 ---
 
@@ -82,7 +82,7 @@ This is one of the highest-value additions and the least obvious, because it sou
 
 Which means:
 
-- **Verify cross-profile isolation with a live test.** Have the second profile actually attempt to read the first's mail and confirm it fails. Do not infer isolation from the routing configuration — [test the mechanism, not a proxy for it](10-testing.md).
+- **Verify cross-profile isolation with a live test.** Have the second profile actually attempt to read the first's mail and confirm it fails. Do not infer isolation from the routing configuration — [test the mechanism, not a proxy for it](11-testing.md).
 - **Give the second profile a narrower toolset by default.** It has no reason to hold shell or code tools unless you have a specific use for them.
 - **Never let it hold the first's tokens or browser sessions.** A shared browser daemon is a shared identity.
 - **Scope its email access explicitly.** The profile fetching one person's inbox must be incapable of reading the other's, at the credential level, not by instruction.
@@ -93,4 +93,4 @@ Which means:
 
 ## Next
 
-**Go to:** [14 — Upstream drift](14-upstream-drift.md) — staying current with a fork without taking a fix that weakens you.
+**Go to:** [15 — Upstream drift](15-upstream-drift.md) — staying current with a fork without taking a fix that weakens you.

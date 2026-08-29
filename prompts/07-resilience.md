@@ -27,4 +27,4 @@ Add "backup freshness" as one of the monitor's checks. Log both to the vault, an
 their real run status.
 ```
 
-Related: [resilience](../docs/09-resilience.md) · skeletons [`health_digest.py`](../skeletons/health_digest.py) and [`backup.py`](../skeletons/backup.py)
+Related: [resilience](../docs/10-resilience.md) · skeletons [`health_digest.py`](../skeletons/health_digest.py) and [`backup.py`](../skeletons/backup.py)

@@ -19,6 +19,8 @@ A single flat memory file gets you 80% of the value. At scale, use **distinct st
 | **Skills** | Reusable procedures with exact commands + known pitfalls | Loaded when relevant | One per domain; **patch, don't rewrite** |
 | **Session history** | Full transcripts | Full-text-searched, not ambient | Unbounded, queried not read |
 
+**Put a number on the budget, and write it down.** The right ceiling depends on your model and context window, but the discipline only works if there is something to check against — around **4,000 characters for SOUL and 2,000 for USER** is a sane starting point, and [seeding](07-seeding.md) has you measure against it. A budget you never wrote down is a budget you do not have.
+
 **The rule:** MEMORY/USER are re-sent to the model **every single turn, forever** — so they carry only "what the agent needs to know *now*," never "what happened." If a fact is *why* you decided something, it belongs in the **Vault**, retrieved only when the topic recurs.
 
 - "You prefer concise replies" → **MEMORY**
@@ -77,7 +79,7 @@ There are two behaviours and they are very different.
 
 If yours archives, the honest description is: *the record persists, the working context is a lossy summary of it, and the original is reachable only through a side channel most flows never use.* That is a materially weaker guarantee than "everything is stored," and it matters the day you go looking for exactly what you said.
 
-Two follow-ons worth checking rather than assuming. Whether tool-call payloads survive archiving byte-for-byte or get truncated on the way in — text usually does, structured payloads often do not. And whether the conversation store is in your backup at all: it frequently is not, because it holds every raw message unfiltered, which is a genuinely different risk class from backing up curated notes. Excluding it can be the right call. Not knowing you excluded it is not. See [resilience](09-resilience.md).
+Two follow-ons worth checking rather than assuming. Whether tool-call payloads survive archiving byte-for-byte or get truncated on the way in — text usually does, structured payloads often do not. And whether the conversation store is in your backup at all: it frequently is not, because it holds every raw message unfiltered, which is a genuinely different risk class from backing up curated notes. Excluding it can be the right call. Not knowing you excluded it is not. See [resilience](10-resilience.md).
 
 ---
 
@@ -133,4 +135,4 @@ that should surface. If it fails that, the map is wrong, not the query.
 
 Review what both write. This is the file you will live with longest.
 
-**Go to:** [07 — Cost](07-cost.md) — model tiering and session controls, before the bill becomes a surprise.
+**Go to:** [07 — Seeding](07-seeding.md) — the box you just built is empty; this is how you fill it.

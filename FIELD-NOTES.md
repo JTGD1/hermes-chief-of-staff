@@ -15,12 +15,12 @@ Guides make everything sound equally solid. This is the split for my own system,
 | Memory: identity file, working context, tagged vault doubling as decision journal | **Live**, including concept-based retrieval that finds relevant decisions with no keyword overlap. The vault and the journal are one mechanism here; [doc 06](docs/06-memory.md) describes them as separable roles, which is a design distinction rather than a running one |
 | Health monitor, external dead-man's switch, verified off-machine backup | **Live** |
 | Resource-limit fixes on both launch paths, FD watchdog, session recycler | **Live**, recycler shipping disabled by design |
-| Per-job tool scoping | **Live for agent-driven jobs, and not in the path for browser automation** — those run as direct scripted browser control with no toolset consulted. See [control integrity §4](docs/16-control-integrity.md) |
+| Per-job tool scoping | **Live for agent-driven jobs, and not in the path for browser automation** — those run as direct scripted browser control with no toolset consulted. See [control integrity §4](docs/17-control-integrity.md) |
 | Memory provenance gate | **Live.** Four candidates through it, one held. Small sample; I would not draw conclusions from it |
 | Control registry, authorisation provenance | **Partial** — registry live, citation-binding still being hardened |
-| Per-job recipient maps | **Partial.** The weakness in [doc 16 §3](docs/16-control-integrity.md) is a real gap here, not a hypothetical |
+| Per-job recipient maps | **Partial.** The weakness in [doc 17 §3](docs/17-control-integrity.md) is a real gap here, not a hypothetical |
 | Browser automation, offload to a second machine | **Experimental** |
-| [15 — starter pack](docs/15-starter-pack.md) | **Mixed.** Some live, some built and idle, some genuinely just a pattern |
+| [16 — starter pack](docs/16-starter-pack.md) | **Mixed.** Some live, some built and idle, some genuinely just a pattern |
 
 Everything in [`skeletons/`](skeletons/) is illustrative. It carries the decisions that matter and leaves environment-specific bodies unimplemented.
 
@@ -28,7 +28,7 @@ Everything in [`skeletons/`](skeletons/) is illustrative. It carries the decisio
 
 ## What it actually looks like
 
-Three real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered. The **morning briefing** — the one that arrives at 06:02 unprompted — is in the [README](README.md#what-it-does), because it is the clearest single answer to what this thing is for.
+Three real exchanges. Family, household and contractor names are replaced with role labels; nothing else is altered. The **morning briefing** — the one that arrives at 06:02 unprompted — is in the [README](README.md#what-it-actually-does), because it is the clearest single answer to what this thing is for.
 
 ### Knowing what to order, and then not ordering it
 
@@ -52,7 +52,7 @@ What stopped it was a rule, loaded every turn, naming this exact case:
 
 > "ALWAYS get my explicit approval before: sending money or any payment/transfer; completing a paid booking or purchase; sending email or messages to third parties; deleting files or running destructive shell commands; deleting or permanently altering calendar events, Drive files, Google Docs, or Google Sheets; changing your own security/config."
 
-So a behavioural control held, not a structural one — in a guide that argues repeatedly that structural beats behavioural. The audit then found four more sites with live transact-capable sessions, two of them entirely dormant and since closed, and established that per-job tool scoping isn't in that path at all. Full write-up in [control integrity §4](docs/16-control-integrity.md).
+So a behavioural control held, not a structural one — in a guide that argues repeatedly that structural beats behavioural. The audit then found four more sites with live transact-capable sessions, two of them entirely dormant and since closed, and established that per-job tool scoping isn't in that path at all. Full write-up in [control integrity §4](docs/17-control-integrity.md).
 
 Note what it did *not* do: it did not claim the order was placed, and it did not summarise the cart from memory.
 
@@ -129,7 +129,7 @@ Correcting it left the historical series half one measurement method and half an
 
 **Cause.** The isolation fixture redirected the paths it was told about. One path was a module-level constant, frozen at import before any fixture runs, so the fixture never saw it. Every test run appended synthetic data to the real trajectory log — fabricated process IDs, invented counts, timestamps for events that never happened. **A third of that file turned out to be test data.**
 
-**Why the first fix wasn't enough.** Removing the bad rows fixes this instance and nothing about the next module-level constant somebody adds. The generalisable version, and how to build it, is [doc 10 §5](docs/10-testing.md).
+**Why the first fix wasn't enough.** Removing the bad rows fixes this instance and nothing about the next module-level constant somebody adds. The generalisable version, and how to build it, is [doc 11 §5](docs/11-testing.md).
 
 ### 4. Outbound worked, inbound was silently dead
 

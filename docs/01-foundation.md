@@ -124,7 +124,7 @@ Separately: **a block beginning `cat > somefile <<'EOF'` must be pasted whole**,
 
 ### 6. Budget for the resilience layer
 
-It is document 09 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
+It is document 10 because it depends on the rest, not because it is optional. The failure that costs you is always the silent one.
 
 ---
 
@@ -213,13 +213,13 @@ Split by when you actually need them, because a list that front-loads everything
   What *does* matter is the setting one screen further on. See the note in [document 03](03-messaging-and-service.md) about which addresses the agent's Messages receives at — get that wrong and your personal texts start arriving on the mini.
 - **A second phone**, borrowed for five minutes, so you can prove the sender allowlist actually refuses a stranger. Any phone that is not yours will do.
 
-### Before document 09 (resilience)
+### Before document 10 (resilience)
 
 Nothing here blocks the build. Get them when you reach that chapter.
 
 - **A GitHub account** (or GitLab, Bitbucket, or any host you prefer) for the off-machine state backup. Free tier is fine; the repository must be **private**. Sign up at [github.com](https://github.com/signup) if you do not have one.
 - **A free uptime / dead-man's-switch account** such as [Healthchecks.io](https://healthchecks.io). Strongly recommended rather than required — without it, the machine going dark is the one failure that produces no signal at all.
-- **Optional: an external drive** for whole-machine backup, plus a password manager to hold its encryption password. This is the *second* backup layer; the git backup above covers the agent's knowledge, and this covers everything else. Genuinely optional, and [document 09](09-resilience.md) is explicit about what you are choosing not to protect if you skip it.
+- **Optional: an external drive** for whole-machine backup, plus a password manager to hold its encryption password. This is the *second* backup layer; the git backup above covers the agent's knowledge, and this covers everything else. Genuinely optional, and [document 10](10-resilience.md) is explicit about what you are choosing not to protect if you skip it.
 
 ---
 
@@ -348,10 +348,10 @@ What Hermes gives you: the agent harness itself, the messaging gateway, the skil
 
 **Most of the operating principles generalise; the commands do not.** If you are on a different harness, the [lessons](../LESSONS.md) and the reasoning in each document transfer directly, and `hermes …` invocations will need translating. Before you commit to any harness, check it has this capability set, because everything after this point assumes it:
 
-- **An always-loaded identity file** the agent reads every turn and cannot rewrite — this is where the approval gate and your standing rules live. Without it, [self-modification](11-self-modification.md) has nowhere safe to put a constraint.
+- **An always-loaded identity file** the agent reads every turn and cannot rewrite — this is where the approval gate and your standing rules live. Without it, [self-modification](12-self-modification.md) has nowhere safe to put a constraint.
 - **A scheduler** that runs jobs on a cron-like schedule, with per-job configuration.
-- **Per-job tool scoping** — the ability to say *this job gets these tools and no others*. If a harness only has one global toolset, most of [untrusted input](12-untrusted-input.md) and [control integrity](16-control-integrity.md) is unavailable to you.
-- **A messaging gateway** that routes inbound messages from a bridge to the agent, ideally multiplexed so you can add a [second profile](13-advanced.md) later.
+- **Per-job tool scoping** — the ability to say *this job gets these tools and no others*. If a harness only has one global toolset, most of [untrusted input](13-untrusted-input.md) and [control integrity](17-control-integrity.md) is unavailable to you.
+- **A messaging gateway** that routes inbound messages from a bridge to the agent, ideally multiplexed so you can add a [second profile](14-advanced.md) later.
 - **Persistent memory and a searchable session history**, separable — see [memory](06-memory.md).
 - **Shell and file tools**, since the agent does the building.
 
@@ -366,7 +366,7 @@ If your candidate lacks per-job tool scoping or an immutable identity file, the 
 **🤖 DELEGATE — but log in as the agent user first (👤).** The install must run *as* the Standard agent account. Switch to that account (fast-user-switch, or `ssh <agent-user>@<tailscale-ip>`) before you hand this off. Install Hermes under the **Standard agent account**, not admin. Follow the official Hermes install for your platform. After install:
 
 - Run `hermes doctor` — your health check. Green across Python env, config, API connectivity, and tool availability is the goal; note anything flagged.
-- **Skip the browser/Playwright engine at first** if you only want messaging + briefings to start — it's an advanced add-on ([advanced add-ons](13-advanced.md)), and a lean agent is cheaper.
+- **Skip the browser/Playwright engine at first** if you only want messaging + briefings to start — it's an advanced add-on ([advanced add-ons](14-advanced.md)), and a lean agent is cheaper.
 
 **If you run a fork or a customised build, read the drift note in [lessons](../LESSONS.md) before you install** — the version you stand up today starts drifting from upstream immediately, and upstream keeps shipping security and resource fixes you won't automatically get.
 

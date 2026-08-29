@@ -1,4 +1,4 @@
-# 11 — Self-modification
+# 12 — Self-modification
 
 By the end of this you will know which of your agent's own files it may edit freely, which it may not, and what sits between its judgement and anything permanent.
 
@@ -148,4 +148,4 @@ The reference shape is in [`provenance_gate.py`](../skeletons/provenance_gate.py
 ## Next
 **Run now:** the prompt above — after reading the whole chapter, not instead of it.
 
-**Go to:** [12 — Untrusted input](12-untrusted-input.md) — prompt injection, handled structurally rather than by asking nicely.
+**Go to:** [13 — Untrusted input](13-untrusted-input.md) — prompt injection, handled structurally rather than by asking nicely.

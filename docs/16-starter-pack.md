@@ -1,6 +1,6 @@
-# 15 — Starter pack
+# 16 — Starter pack
 
-Sixteen things worth building once the core works. Each names the [pipeline pattern](08-automation.md) it uses, the non-obvious part, and the trap.
+Sixteen things worth building once the core works. Each names the [pipeline pattern](09-automation.md) it uses, the non-obvious part, and the trap.
 
 These are not features to install — they are shapes. The value is seeing which pattern each maps to, because after four or five you stop needing the cookbook.
 
@@ -21,7 +21,7 @@ Checks availability on sites that have no API, holds a table, books the haircut,
 
 **Pattern:** persistent browser daemon + approval gate.
 **Non-obvious:** the daemon is the design. A long-lived headless browser holds your logged-in sessions and stays up; the agent attaches to it rather than launching a browser per task. Cold-starting means re-authenticating every time, which is slow enough that you stop using it.
-**Trap:** the final click is yours, never the agent's; it must never hold a raw card number; and never let tab cleanup touch the profile directory. All three are spelled out with the reasoning in [advanced](13-advanced.md) — read that before building this one.
+**Trap:** the final click is yours, never the agent's; it must never hold a raw card number; and never let tab cleanup touch the profile directory. All three are spelled out with the reasoning in [advanced](14-advanced.md) — read that before building this one.
 
 ### 2. Travel and route planning
 Journey times, feasibility of an itinerary, what is near what, whether the connection is survivable with children.
@@ -46,7 +46,7 @@ Watch the accounts you actually follow, read the day's posts, tell you only what
 
 **Pattern:** deterministic fetch → cheap triage → writer, with a silent path.
 **Non-obvious:** the useful output is a judgement, not a summary. Ask for a signal word — *urgent / worth knowing / nothing* — before the prose, so you can triage on a phone in two seconds. "Nothing today", three days running, is the digest working.
-**Trap:** this is the most adversarial input you will ingest, because the surface includes anything the accounts you follow choose to repost. The triage stage must hold **no shell, no network, no send**. Payloads arrive as data written to a file by the fetch stage. See [untrusted input](12-untrusted-input.md).
+**Trap:** this is the most adversarial input you will ingest, because the surface includes anything the accounts you follow choose to repost. The triage stage must hold **no shell, no network, no send**. Payloads arrive as data written to a file by the fetch stage. See [untrusted input](13-untrusted-input.md).
 
 ### 5. Bedtime facts
 A few genuinely interesting, age-appropriate facts each evening, to a family thread.
@@ -93,7 +93,7 @@ One practical note: automated retrieval from a patient portal may sit outside it
 
 *Clinically:* it is not a doctor and must never behave like one. It prepares, contextualises and drafts questions. It does not diagnose, does not tell you to change a medication, and does not tell you a symptom is nothing. Put that in the identity file, not in your memory of having decided it.
 
-*On data:* medical records are the most sensitive thing you will ever put on this machine. Decide before you start where they live, whether they are in the backup, whether they are in the [whole-disk backup](09-resilience.md) and therefore on a drive, and whether the model provider's retention policy is one you accept for this specific category. If you are unsure, keep the records local, extract only what a given question needs, and never let them into always-loaded memory.
+*On data:* medical records are the most sensitive thing you will ever put on this machine. Decide before you start where they live, whether they are in the backup, whether they are in the [whole-disk backup](10-resilience.md) and therefore on a drive, and whether the model provider's retention policy is one you accept for this specific category. If you are unsure, keep the records local, extract only what a given question needs, and never let them into always-loaded memory.
 
 ---
 
@@ -128,7 +128,7 @@ Things you replied to and dropped. Conversations awaiting *you*, not them.
 Take a domain where the truth is scattered across mail, statements and documents — insurance policies, subscriptions, warranties, service history, holdings — and maintain one structured record of it, updated on a schedule.
 
 **Pattern:** state-mutating gate — model composes, deterministic code writes.
-**Non-obvious:** the technique generalises further than it first appears, and the subscriptions version is more immediately useful to most people than the financial one. The discipline is identical either way: any write into a record you make decisions from needs the same [provenance gate](11-self-modification.md) as memory does. Model judgement writing directly into a record of record is the fabrication risk with a bigger blast radius.
+**Non-obvious:** the technique generalises further than it first appears, and the subscriptions version is more immediately useful to most people than the financial one. The discipline is identical either way: any write into a record you make decisions from needs the same [provenance gate](12-self-modification.md) as memory does. Model judgement writing directly into a record of record is the fabrication risk with a bigger blast radius.
 **Trap:** a dropped entry is far worse than an invented one and much harder to spot — an incomplete record looks exactly like a quiet month. Test for omission explicitly: assert every expected entry is present **by name**, never by count.
 
 ### 12. Live market data
@@ -147,7 +147,7 @@ Their own agent, memory, briefing and voice, reachable from their own phone. One
 
 **Pattern:** separate profile under a multiplexed gateway.
 **Non-obvious:** it is genuinely two assistants, not a shared one. Most of the value is that neither has to be a compromise between two people's preferences.
-**Trap:** **isolation is memory-layer, not OS-layer** — verify it with a live test rather than inferring it from the routing. Full treatment in [advanced](13-advanced.md), and register both profiles in every control you build ([control integrity](16-control-integrity.md)) or the second silently escapes coverage.
+**Trap:** **isolation is memory-layer, not OS-layer** — verify it with a live test rather than inferring it from the routing. Full treatment in [advanced](14-advanced.md), and register both profiles in every control you build ([control integrity](17-control-integrity.md)) or the second silently escapes coverage.
 
 ### 14. Multi-step nudge campaigns
 A sequence carrying something slow and important over weeks — an estate plan, a renovation decision, a health protocol — with steps arriving on a schedule that adapts to whether the previous one landed.
@@ -161,10 +161,10 @@ A sequence carrying something slow and important over weeks — an estate plan, 
 ## Self-maintenance
 
 ### 15. Weekly upstream digest
-New fix-class commits in the software your agent runs on, triaged and mailed to you. See [upstream drift](14-upstream-drift.md).
+New fix-class commits in the software your agent runs on, triaged and mailed to you. See [upstream drift](15-upstream-drift.md).
 
 ### 16. Daily health digest
-Is everything actually running. See [resilience](09-resilience.md) — this is the one that stops the other fifteen failing silently.
+Is everything actually running. See [resilience](10-resilience.md) — this is the one that stops the other fifteen failing silently.
 
 ---
 
@@ -174,4 +174,4 @@ Is everything actually running. See [resilience](09-resilience.md) — this is t
 
 ## Next
 
-**Go to:** [16 — Control integrity](16-control-integrity.md) — knowing your restrictions are still restrictions.
+**Go to:** [17 — Control integrity](17-control-integrity.md) — knowing your restrictions are still restrictions.

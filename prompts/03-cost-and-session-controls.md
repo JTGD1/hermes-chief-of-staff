@@ -18,4 +18,4 @@ ever auto-downgrade a task to a cheaper model, announce it to me and accept "sta
 top model" as an override. Log this policy to the vault.
 ```
 
-Related: [cost governance](../docs/07-cost.md)
+Related: [cost governance](../docs/08-cost.md)

@@ -1,4 +1,4 @@
-# 10 — Testing and verification
+# 11 — Testing and verification
 
 By the end of this you will have a single command that runs every test guarding your agent's own code, a rule for what counts as proof that a fix works, and a coverage mechanism that fails loudly when it stops covering things.
 
@@ -126,4 +126,4 @@ These need behavioural verification against the live system. The suite guards th
 ## Next
 **Run now:** the prompt inline in this document. It needs the argument above it to be safe to run, which is why it is not in [`prompts/`](../prompts/).
 
-**Go to:** [11 — Self-modification](11-self-modification.md) — what happens when the agent edits its own skills and memory.
+**Go to:** [12 — Self-modification](12-self-modification.md) — what happens when the agent edits its own skills and memory.

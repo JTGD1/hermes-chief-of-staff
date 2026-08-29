@@ -29,4 +29,4 @@ Running everything on your best model is the cost mistake everyone warns about. 
 ## Next
 **Run now:** [Prompt 03 — cost tiering & session controls](../prompts/03-cost-and-session-controls.md). Have the resulting policy logged to the vault so the reasoning survives.
 
-**Go to:** [08 — Automation](08-automation.md) — six cron pipeline patterns and per-job tool scoping.
+**Go to:** [09 — Automation](09-automation.md) — six cron pipeline patterns and per-job tool scoping.

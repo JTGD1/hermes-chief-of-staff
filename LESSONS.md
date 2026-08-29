@@ -82,7 +82,7 @@ Enumerate what can be *reached* first, then ask what stops each one. Enumerating
 
 **A gate must catch the error class you actually fear.** A gate checking policy compliance and deduplication will pass a fabricated fact that is novel and compliant. Name the failure mode first, then design against *that*. The most comfortable gates test for the errors you were not worried about.
 
-**Every control needs a bypass, and the bypass is the design.** A control that also blocks the approved path is an outage with good intentions; a bypass the agent can invoke on its own reasoning is the old behaviour with extra steps. The human's approval must *mint* the permission, and the agent must only be able to spend one. Full shape in [control integrity §4](docs/16-control-integrity.md).
+**Every control needs a bypass, and the bypass is the design.** A control that also blocks the approved path is an outage with good intentions; a bypass the agent can invoke on its own reasoning is the old behaviour with extra steps. The human's approval must *mint* the permission, and the agent must only be able to spend one. Full shape in [control integrity §4](docs/17-control-integrity.md).
 
 **Unused capability is still capability.** Audit for grants a job does not use, not only for grants that are wrong.
 

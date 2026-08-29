@@ -37,11 +37,11 @@ Two things to check before you rely on one: **which timezone it is evaluated in*
 
 - **Never let a job create more jobs** — cron-creating-cron is a runaway risk; keep job creation human-in-the-loop.
 - **Report BUILT vs LIVE honestly** — a job that's been created and test-fired has *not* proven itself; don't call it "running" until it has fired autonomously on its own schedule at least once.
-- **Keep an expected-jobs registry.** List every scheduled job with its expected cadence, and have the health monitor ([resilience](09-resilience.md)) flag any that *stopped firing* — a cron that silently dies is invisible precisely because it produces nothing.
+- **Keep an expected-jobs registry.** List every scheduled job with its expected cadence, and have the health monitor ([resilience](10-resilience.md)) flag any that *stopped firing* — a cron that silently dies is invisible precisely because it produces nothing.
 
 ---
 
 ## Next
 **Run now:** nothing new. This document explains the pattern behind the briefing you already built in [03](03-messaging-and-service.md) — use it to build your next two or three jobs by hand, one at a time.
 
-**Go to:** [09 — Resilience](09-resilience.md) — the health monitor, backups that verify themselves, and resource hygiene. Not optional.
+**Go to:** [10 — Resilience](10-resilience.md) — the health monitor, backups that verify themselves, and resource hygiene. Not optional.

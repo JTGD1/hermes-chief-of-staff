@@ -1,4 +1,4 @@
-# 12 — Untrusted input
+# 13 — Untrusted input
 
 By the end of this you will have identified every place attacker-influenced content reaches your agent, and removed the capability that makes it dangerous — rather than asking the agent not to be fooled.
 
@@ -61,7 +61,7 @@ The output is usually shorter than expected and contains at least one surprise: 
 
 The model still sees the attacker's text. It just has nothing to do on their behalf.
 
-This is the same three-stage pattern as [automation](08-automation.md), applied for blast radius rather than cost. It usually turns out the fetch was already deterministic and only the composing stage kept the shell — an accident of how it was first written.
+This is the same three-stage pattern as [automation](09-automation.md), applied for blast radius rather than cost. It usually turns out the fetch was already deterministic and only the composing stage kept the shell — an accident of how it was first written.
 
 **Mutations get gated on output.** If a job marks things handled — read, archived, processed — put that step in a deterministic stage conditional on the composed output actually existing. Otherwise a failed compose silently marks your mail as dealt with.
 
@@ -94,4 +94,4 @@ Two things worth knowing when you assess one:
 
 **That completes the part most builds skip.** What follows is optional and additive — take it in any order.
 
-**Go to:** [13 — Advanced](13-advanced.md) — real web reading, a persistent browser, offload, and a second profile.
+**Go to:** [14 — Advanced](14-advanced.md) — real web reading, a persistent browser, offload, and a second profile.

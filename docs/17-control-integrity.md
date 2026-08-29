@@ -1,4 +1,4 @@
-# 16 — Control integrity: knowing your restrictions are still restrictions
+# 17 — Control integrity: knowing your restrictions are still restrictions
 
 By the end of this you will know which of your restrictions are actually load-bearing, have them checked against live configuration rather than against your notes, and have a record of who authorised each change to them.
 
@@ -34,7 +34,7 @@ A broad capability is not a restriction. If a job holds a general shell, recordi
 
 If you run more than one profile, the enumeration must walk profiles too. The most likely gap is not a breach — it is that everything covers the profile you set up first.
 
-Feed the result into the [health monitor](09-resilience.md). Healthy is silent; any drift surfaces.
+Feed the result into the [health monitor](10-resilience.md). Healthy is silent; any drift surfaces.
 
 ---
 
@@ -57,7 +57,7 @@ Then two rules make it real:
 
 **The citation must be about *this* change.** The harder failure, because it survives naive checking: a pointer that resolves perfectly to a genuine approval *for something else*. Requiring the target to appear in the same message as the approval, or the one immediately before it, closes most of it. It does not close everything — a single "yes" answering two named things in one message binds to both — so state that limit rather than pretending it is solved.
 
-> This is the same shape as the [memory provenance gate](11-self-modification.md), applied to configuration rather than facts. If you have built one, build the other from the same code.
+> This is the same shape as the [memory provenance gate](12-self-modification.md), applied to configuration rather than facts. If you have built one, build the other from the same code.
 
 **One structural note that makes this much easier:** if approvals arrive as [message reactions](04-interaction.md), the binding problem largely disappears. A reaction is attached to a specific message by construction — it cannot refer to the other thing you were asked about.
 
@@ -100,7 +100,7 @@ The two dormant sessions were closed immediately — nothing referenced them, so
 
 **One design trap, found while specifying the replacement.** An allowlist at the navigation layer blocks the agent from reaching transacting sites. But the standing approval rule exists precisely so that *when you say yes*, the thing can proceed — and a control that blocks the approved path too is not a control, it is an outage with good intentions. So the allowlist needs a bypass, and the bypass is the whole design.
 
-Get it wrong and you have built nothing: a bypass the agent can invoke on its own reasoning is just the old behaviour with extra steps. The shape that works is the same one the [provenance gate](11-self-modification.md) uses — **the human's approval mints the permission; the agent can only consume it.** Concretely: scoped to one target, expiring in minutes, single-use, consumed on first navigation, and logged. The agent can never create one, only spend one that already exists.
+Get it wrong and you have built nothing: a bypass the agent can invoke on its own reasoning is just the old behaviour with extra steps. The shape that works is the same one the [provenance gate](12-self-modification.md) uses — **the human's approval mints the permission; the agent can only consume it.** Concretely: scoped to one target, expiring in minutes, single-use, consumed on first navigation, and logged. The agent can never create one, only spend one that already exists.
 
 If you cannot construct such a bypass for a given control, that is important information about the control rather than a detail to sort out later.
 

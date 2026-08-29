@@ -17,4 +17,4 @@ until it has fired on its own schedule at least once — tell me its real run st
 the job to the vault.
 ```
 
-Related: [pipeline patterns](../docs/08-automation.md) · [always-on service](../docs/03-messaging-and-service.md)
+Related: [pipeline patterns](../docs/09-automation.md) · [always-on service](../docs/03-messaging-and-service.md)

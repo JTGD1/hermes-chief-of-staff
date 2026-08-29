@@ -1,0 +1,28 @@
+name: checks
+
+# Deliberately minimal. This repository is a pattern guide, not a software
+# package: these checks assert that the Python skeletons are syntactically
+# valid and that internal links resolve. They assert NOTHING about whether the
+# illustrative code works, because it is not meant to be run as-is.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Skeletons parse
+        run: python -m compileall -q skeletons
+
+      - name: Internal links resolve
+        run: python .github/scripts/check_links.py

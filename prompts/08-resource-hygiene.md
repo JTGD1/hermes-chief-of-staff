@@ -23,4 +23,4 @@ relaunch fails, alert me loudly — a kill without a confirmed restart takes you
 Log this to the vault.
 ```
 
-Related: [resource hygiene](../docs/09-resilience.md) · skeletons [`resource_limits.py`](../skeletons/resource_limits.py) and [`session_recycler.py`](../skeletons/session_recycler.py)
+Related: [resource hygiene](../docs/10-resilience.md) · skeletons [`resource_limits.py`](../skeletons/resource_limits.py) and [`session_recycler.py`](../skeletons/session_recycler.py)
