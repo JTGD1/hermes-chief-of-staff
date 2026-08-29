@@ -1,6 +1,6 @@
 # Build your own AI chief of staff
 
-A step-by-step guide to running an always-on AI assistant on a machine you own. Mine texts me a briefing at 06:02, books restaurants, remembers decisions I have forgotten, runs jobs overnight, and asks before it spends money.
+A step-by-step guide to running an always-on AI assistant on a machine you own, and that could potentially change your life. Mine texts me a briefing at 06:02, books restaurants, keeps my kids entertained, remembers decisions I have forgotten, runs research jobs overnight, and never forgets a birthday.
 
 Built on [Nous Research's Hermes Agent](https://github.com/NousResearch/hermes-agent). This guide covers everything above that line: the architecture, the controls, the automations, and the mistakes.
 
@@ -25,7 +25,7 @@ The method is the one I actually used. You keep an AI assistant open in a chat w
 
 ## What it actually does
 
-This arrives by text at 06:02, unprompted, every day. Names of family, household and contractors are replaced with role labels; nothing else is altered.
+Example: this arrives by text at 06:02, unprompted, every day. Names of family, household and contractors are replaced with role labels; nothing else is altered.
 
 > 🚪 **LEAVING THE HOUSE**
 > Cloudy, 68.9°F now, high 81°F / low 69°F.
@@ -104,7 +104,7 @@ Apple, Google and the rest will ship a version of this, probably inside a year, 
 
 ---
 
-## Read what you came for
+## How/where to begin
 
 | If you are… | Start here |
 |---|---|
@@ -116,7 +116,7 @@ Apple, Google and the rest will ship a version of this, probably inside a year, 
 
 ---
 
-## What this is, and is not
+## What this repo is (and isn't)
 
 It is a **pattern guide and set of worked examples**, not a turnkey installer, not maintained software, not an independently audited security system. The implementation is Hermes-specific; most of the operating principles are not.
 
@@ -136,11 +136,11 @@ Three layers:
 |---|---|
 | Agent harness, messaging gateway, skills system, job scheduler, memory primitives, tool surface | **[Hermes Agent](https://github.com/NousResearch/hermes-agent) / Nous Research** |
 | Personal configuration, integrations, operating architecture, automations, controls, monitoring, and the failures that produced them | **Mine**, built on top of Hermes |
-| This guide, its prompts, reference patterns and failure analysis | **This repository** |
+| This guide, its prompts, reference patterns and failure analysis | **This repo makes the layer above yours** |
 
 ---
 
-## Security model, and its limits
+## Security model / limits
 
 This is a personal system I run for myself. It has not been independently audited.
 
@@ -161,7 +161,7 @@ If you find something in here that is wrong or overclaimed, [open an issue](http
 
 ---
 
-## What it costs, and how long it takes
+## Cost: $  + Effort to Build
 
 **Time.** A weekend gets you a working agent you can text, with a morning briefing. Another few evenings adds Google, memory and cost controls. The [resilience layer](docs/10-resilience.md) is a further evening and is not optional. Call it two to three weekends to something you would trust unattended, most of it waiting on installs and consent screens rather than typing.
 
@@ -181,7 +181,7 @@ Set a **hard spend cap on the API key** before you build anything ([provider set
 
 ---
 
-## Read in this order
+## GET STARTED: Read in this order
 
 **Build it**
 
