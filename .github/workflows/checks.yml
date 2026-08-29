@@ -26,3 +26,6 @@ jobs:
 
       - name: Internal links resolve
         run: python .github/scripts/check_links.py
+
+      - name: House style
+        run: python .github/scripts/check_style.py

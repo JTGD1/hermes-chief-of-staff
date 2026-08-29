@@ -4,7 +4,7 @@ This is a personal field guide, not a maintained software project. There is no r
 
 **Corrections.** If something here is factually wrong, out of date, or overclaimed, open an issue and say so plainly. Platform behaviour and agent frameworks move fast enough that parts of this are wrong by the time you read them. An issue that says "this command no longer does what you say, here is the output" is the most useful thing anyone can send.
 
-**Field reports.** If you built something like this and hit a failure that is not written up here, that is worth more than a fix. The same is true if you tried a pattern from this guide and it did not work in your environment — a documented counter-example improves the guide more than agreement does.
+**Field reports.** If you built something like this and hit a failure that is not written up here, that is worth more than a fix. The same is true if you tried a pattern from this guide and it did not work in your environment. A documented counter-example improves the guide more than agreement does.
 
 ## What will probably be declined
 

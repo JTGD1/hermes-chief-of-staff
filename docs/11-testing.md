@@ -8,7 +8,7 @@ By the end of this you will have a single command that runs every test guarding 
 
 ## Why this section exists
 
-Most agent builds have no tests at all. The agent writes a script, runs it once, says it works, and moves on. That is survivable for a week and corrosive over a year: every fix is unguarded, every refactor is a coin flip, and the upstream-drift advice in [LESSONS.md](../LESSONS.md) — *cherry-pick fix-class commits, testing each* — is literally unexecutable, because there is nothing to run.
+Most agent builds have no tests at all. The agent writes a script, runs it once, says it works, and moves on. That is survivable for a week and corrosive over a year: every fix is unguarded, every refactor is a coin flip, and the upstream-drift advice in [LESSONS.md](../LESSONS.md) - *cherry-pick fix-class commits, testing each* - is literally unexecutable, because there is nothing to run.
 
 You are also going to accumulate safety controls: gates, watchdogs, scope restrictions. Those are the things most worth guarding and the least likely to be exercised in normal operation. Without a suite, a control can silently stop working and nothing will tell you until the day it was supposed to fire.
 
@@ -18,10 +18,10 @@ You are also going to accumulate safety controls: gates, watchdogs, scope restri
 
 Establish it early, before there is much to test, so that everything written afterwards is written with somewhere to put its test.
 
-🤖 **HERMES** — paste into Hermes' own interactive session:
+🤖 **HERMES** - paste into Hermes' own interactive session:
 
 ```text
-Create a single canonical test command for this project — one script that runs
+Create a single canonical test command for this project - one script that runs
 every test suite, from a clean environment, deterministically.
 
 Requirements:
@@ -35,7 +35,7 @@ Requirements:
   directory that this runner does not run. A runner that silently shrinks is
   worse than no runner.
 - DECLARES ITS OWN GAPS: print, every run, the classes of thing this suite
-  cannot cover — anything needing a live scheduled fire, a real external
+  cannot cover - anything needing a live scheduled fire, a real external
   service, or a real fresh process. A green run must never read as
   "everything is verified."
 
@@ -56,15 +56,15 @@ This is the part that matters, and it is not about tooling.
 - A configuration fix verified against one shell type, when the code invokes a different one. The test never ran a shell at all.
 - A regex asserted to describe an exclusion rule, while the actual shell command implementing that rule was never updated to match. The test checked the regex.
 
-In both cases the assertion was correct and the mechanism was broken. Before treating a test as proof, name the actual runtime path — *which process, which shell invocation, which real file* — and confirm the test exercises that. If the real path cannot be reached from a test, say so explicitly rather than letting a proxy stand in unremarked.
+In both cases the assertion was correct and the mechanism was broken. Before treating a test as proof, name the actual runtime path - *which process, which shell invocation, which real file* - and confirm the test exercises that. If the real path cannot be reached from a test, say so explicitly rather than letting a proxy stand in unremarked.
 
-**Prove the acting path, not the refusal.** For any guard, gate or watchdog, the test that matters is the one where it *fires*. A control whose suite has only ever observed it correctly declining to act has not been verified — you have tested the guard.
+**Prove the acting path, not the refusal.** For any guard, gate or watchdog, the test that matters is the one where it *fires*. A control whose suite has only ever observed it correctly declining to act has not been verified - you have tested the guard.
 
 Construct a genuine positive case. A real process at a real resource ceiling. A real unauthorised write that lands. Then confirm the control catches it.
 
 **For safety-critical controls, prove the harm.** The strongest verification available is: disable the control, watch the damage actually occur, confirm it is real, restore the control, confirm the damage no longer occurs. A test asserting "the gate would have caught this" is weaker than a file on disk containing the exact thing the gate exists to prevent.
 
-**Verify against a fresh process.** Anything that takes effect at process start — resource limits, imported modules, configuration read once at initialisation — is inert on every already-running process, however correct it is on disk. Verifying in a fresh instance proves the fix is right and proves nothing about the process you are currently in. Restart, then check.
+**Verify against a fresh process.** Anything that takes effect at process start - resource limits, imported modules, configuration read once at initialisation - is inert on every already-running process, however correct it is on disk. Verifying in a fresh instance proves the fix is right and proves nothing about the process you are currently in. Restart, then check.
 
 **RED/GREEN, not just GREEN.** Before accepting a fix, see the test fail against the old code. A test written after a fix, which passes immediately, has not been shown to detect anything.
 
@@ -81,7 +81,7 @@ So for every extraction or filtering step, test both directions:
 - **Nothing invented.** A fabricated item is not present in the output.
 - **Nothing dropped.** Every genuine item is present, asserted **by identity, not by count**. Counting catches a truncation; only naming catches a substitution.
 
-Then inject the bug deliberately — drop every third item — and confirm the test names the exact missing identifier before you revert.
+Then inject the bug deliberately - drop every third item - and confirm the test names the exact missing identifier before you revert.
 
 ---
 
@@ -89,7 +89,7 @@ Then inject the bug deliberately — drop every third item — and confirm the t
 
 Keep them in the same repository as the thing they guard, and keep that repository backed up. A test suite that exists only on the machine it tests is not a control.
 
-Promote anything ad hoc. Checks written to answer a question during an investigation are usually the sharpest tests you will write — they target something that actually broke. Written as a throwaway script they run once and are lost, and the coverage-drift guard cannot see them, because they are not test files. Move them in.
+Promote anything ad hoc. Checks written to answer a question during an investigation are usually the sharpest tests you will write - they target something that actually broke. Written as a throwaway script they run once and are lost, and the coverage-drift guard cannot see them, because they are not test files. Move them in.
 
 ---
 
@@ -97,7 +97,7 @@ Promote anything ad hoc. Checks written to answer a question during an investiga
 
 Test isolation is usually handled by a fixture that redirects paths to a temporary directory. It works, it is standard, and it has a specific hole: **it only redirects the paths it was told about.**
 
-The failure looks like this. Most paths in the code are derived per-call, so the fixture catches them. One is a **module-level constant** — a log file, a trajectory record, a state path — frozen at import time, before any fixture runs. The fixture never redirects it because it never sees it. Every test run then appends synthetic data to the real production file: fabricated process IDs, invented counts, timestamps that never happened.
+The failure looks like this. Most paths in the code are derived per-call, so the fixture catches them. One is a **module-level constant** - a log file, a trajectory record, a state path - frozen at import time, before any fixture runs. The fixture never redirects it because it never sees it. Every test run then appends synthetic data to the real production file: fabricated process IDs, invented counts, timestamps that never happened.
 
 Nothing fails. The suite is green. The contaminated file is one your monitoring reads, and now every trend line drawn from it is part real and part fiction, with no marker separating them. In one case here, a third of a production trajectory log turned out to be test fixture data, and the only reason anyone looked was an unrelated audit.
 
@@ -105,7 +105,7 @@ Three things follow:
 
 - **Audit for module-level path constants specifically.** Grep for paths assigned at import scope. Every one is a candidate; each needs to be either derived per-call or explicitly covered by the fixture.
 - **Assert the isolation itself.** Record a hash or mtime of each real data file before the suite, check it after, and fail the run if anything outside the temp directory changed. This is a test of your tests, and it is the only thing that catches the next constant somebody adds.
-- **Treat contaminated history as contaminated.** When you clean it, do not quietly delete the bad rows and carry on with the curve — say how many were removed and over what period, because any conclusion previously drawn from that series was drawn from fiction.
+- **Treat contaminated history as contaminated.** When you clean it, do not quietly delete the bad rows and carry on with the curve - say how many were removed and over what period, because any conclusion previously drawn from that series was drawn from fiction.
 
 The same class of bug appears whenever a test double is applied at a level below where the value was captured. If something is read once, at import, mocking it later mocks nothing.
 
@@ -126,4 +126,4 @@ These need behavioural verification against the live system. The suite guards th
 ## Next
 **Run now:** the prompt inline in this document. It needs the argument above it to be safe to run, which is why it is not in [`prompts/`](../prompts/).
 
-**Go to:** [12 — Self-modification](12-self-modification.md) — what happens when the agent edits its own skills and memory.
+**Go to:** [12 — Self-modification](12-self-modification.md) - what happens when the agent edits its own skills and memory.

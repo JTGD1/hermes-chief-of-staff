@@ -8,7 +8,7 @@
 
 Illustrative, sanitised skeletons for the [resilience layer](../docs/10-resilience.md).
 
-**🤖 DELEGATE** — hand these to your agent as the starting shape, then review what it produced against the notes in each file.
+**🤖 DELEGATE** - hand these to your agent as the starting shape, then review what it produced against the notes in each file.
 
 ---
 
@@ -26,4 +26,4 @@ Illustrative, sanitised skeletons for the [resilience layer](../docs/10-resilien
 
 ## Reading them
 
-Each file carries its design notes inline — the trap it exists to close is written next to the code that closes it. **The notes are the point; the code is the illustration.** Several helper functions (secret reading, alert transports, secret patterns, the tracked-session list) are referenced but deliberately left undefined: they are environment-specific and you supply them. Where a load-bearing body is left as `...`, the file says so and says why.
+Each file carries its design notes inline - the trap it exists to close is written next to the code that closes it. **The notes are the point; the code is the illustration.** Several helper functions (secret reading, alert transports, secret patterns, the tracked-session list) are referenced but deliberately left undefined: they are environment-specific and you supply them. Where a load-bearing body is left as `...`, the file says so and says why.

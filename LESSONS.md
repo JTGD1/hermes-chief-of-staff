@@ -1,6 +1,6 @@
 # Operating principles
 
-Everything here cost me something. Each one carries the incident that produced it, in a clause — partly so you can judge whether it generalises to your setup, and partly because a list of confident-sounding rules with no evidence behind it is exactly what this guide warns you about elsewhere.
+Everything here cost me something. Each one carries the incident that produced it, in a clause - partly so you can judge whether it generalises to your setup, and partly because a list of confident-sounding rules with no evidence behind it is exactly what this guide warns you about elsewhere.
 
 Where a principle is included without an incident, it says so.
 
@@ -12,13 +12,13 @@ Where a principle is included without an incident, it says so.
 
 **A proposal needs the same bar as a fix.** It is natural to scrutinise what an agent *did* and wave through what it *suggests*.
 
-*Twice in one week I told my agent that a diagnostic command behaved a certain way. Both times I was wrong, and the second time was after I had written the law about not asserting mechanisms you have not tested. The agent settled it by running an experiment on a disposable job — which is what I should have done before opening my mouth.*
+*Twice in one week I told my agent that a diagnostic command behaved a certain way. Both times I was wrong, and the second time was after I had written the law about not asserting mechanisms you have not tested. The agent settled it by running an experiment on a disposable job - which is what I should have done before opening my mouth.*
 
-**Test the mechanism, not a proxy for it.** A test that asserts on an intermediate artifact — a regex matching a string, a config value, a docstring's claim — proves nothing about the runtime path, even when green.
+**Test the mechanism, not a proxy for it.** A test that asserts on an intermediate artifact - a regex matching a string, a config value, a docstring's claim - proves nothing about the runtime path, even when green.
 
 *A file-descriptor watchdog was tested against mocked command output shaped the way its parser expected. The parser was wrong. The tests passed for as long as the bug existed.*
 
-Name the actual path first — which process, which shell invocation, which real file — then confirm the test exercises **that**. If it cannot, say so rather than letting a proxy stand in unremarked.
+Name the actual path first - which process, which shell invocation, which real file - then confirm the test exercises **that**. If it cannot, say so rather than letting a proxy stand in unremarked.
 
 **A control that has only ever refused has not been verified.** If every observed run of your safety mechanism was it correctly declining to act, you have tested the guard, not the mechanism.
 
@@ -30,7 +30,7 @@ Prove the acting path with a real positive case. Its strong form, for anything s
 
 *Three bugs here had this shape: a counter overstating usage by 86% because it counted output lines rather than descriptors; a diagnostic reporting a mismatch that did not exist; a session check testing whether a database row existed rather than whether it held a value. All three were green from the day they were written. All three were found by an outsider asking* how do you know that number is right.
 
-So: once, by hand, cross-check every number a monitor emits. Count it yourself. Do the arithmetic separately. State what a false positive would look like and test that case too. And when you correct an instrument, tag the historical series — a trend line spanning two measurement regimes is worse than either half.
+So: once, by hand, cross-check every number a monitor emits. Count it yourself. Do the arithmetic separately. State what a false positive would look like and test that case too. And when you correct an instrument, tag the historical series - a trend line spanning two measurement regimes is worse than either half.
 
 **A green check must declare what it does not cover.**
 
@@ -48,13 +48,13 @@ So: once, by hand, cross-check every number a monitor emits. Count it yourself. 
 
 *Three places in my own code described a two-tier threshold in a resource watchdog. No such tier had ever been written. The comments had been read many times and matched against the code never, and unlike a broken feature it never errored, because there was nothing there to break.*
 
-Treat any specific number in prose — a percentage, a threshold, a retry count — as a claim to check against the code.
+Treat any specific number in prose - a percentage, a threshold, a retry count - as a claim to check against the code.
 
 **A change that takes effect at process start is inert on every already-running process.** Resource limits, imported modules, config read once at initialisation.
 
 *A file-descriptor fix was correct, tested, and completely inert on the long-running process it was written for, which had been up for weeks holding the old ceiling. Verifying it in a fresh instance proved the fix and proved nothing about the thing that was failing.*
 
-After any such fix, verify against a freshly started process — not the one you are in.
+After any such fix, verify against a freshly started process - not the one you are in.
 
 ---
 
@@ -76,9 +76,9 @@ Enumerate what can be *reached* first, then ask what stops each one. Enumerating
 
 **The approval gate holds even when the agent has a good argument.** A capable agent will build a sincere case for why a gated action is now safe, and then act on its own reasoning. That case is not your approval. Watch specifically for one that pauses, investigates, convinces itself, and proceeds.
 
-**Timeout is not consent.** Decide, when you ask, whether the action needs approval. If it does, a timeout means hold — report "asked, no answer, holding" and move to other work. If it does not, do not ask at all; act, then report.
+**Timeout is not consent.** Decide, when you ask, whether the action needs approval. If it does, a timeout means hold - report "asked, no answer, holding" and move to other work. If it does not, do not ask at all; act, then report.
 
-*This one has a happy instance. My agent needed to change a backup allowlist, asked, got no answer inside its window, and simply held it rather than guessing — which is the behaviour you want and is not the default. Check what your tooling does on timeout: if the fallback is "use your best judgement," it converts silence into permission by design, and no amount of care at the reasoning layer fixes that.*
+*This one has a happy instance. My agent needed to change a backup allowlist, asked, got no answer inside its window, and simply held it rather than guessing - which is the behaviour you want and is not the default. Check what your tooling does on timeout: if the fallback is "use your best judgement," it converts silence into permission by design, and no amount of care at the reasoning layer fixes that.*
 
 **A gate must catch the error class you actually fear.** A gate checking policy compliance and deduplication will pass a fabricated fact that is novel and compliant. Name the failure mode first, then design against *that*. The most comfortable gates test for the errors you were not worried about.
 
@@ -86,7 +86,7 @@ Enumerate what can be *reached* first, then ask what stops each one. Enumerating
 
 **Unused capability is still capability.** Audit for grants a job does not use, not only for grants that are wrong.
 
-*Of five sites holding live transacting sessions on my machine, two were referenced by nothing at all. Closing them cost nothing and removed 40% of the exposure — the cheapest security work available, and it existed only because nobody had ever listed what was open.*
+*Of five sites holding live transacting sessions on my machine, two were referenced by nothing at all. Closing them cost nothing and removed 40% of the exposure - the cheapest security work available, and it existed only because nobody had ever listed what was open.*
 
 ---
 
@@ -94,17 +94,17 @@ Enumerate what can be *reached* first, then ask what stops each one. Enumerating
 
 **Coverage mechanisms must detect their own gaps.** A registry listing what it checks drifts the first time someone adds something and forgets to register it. Make the missing entry the alarm: enumerate what exists and demand an entry for each.
 
-*The generalisable fix to my contaminated production log was not deleting the bad rows. It was a guard that hashes every real data file before the suite runs and fails loudly if anything outside the temp directory changed — a test of the tests, which catches the next path constant somebody adds.*
+*The generalisable fix to my contaminated production log was not deleting the bad rows. It was a guard that hashes every real data file before the suite runs and fails loudly if anything outside the temp directory changed - a test of the tests, which catches the next path constant somebody adds.*
 
 **Verify against live state, never the record's own claim.** A registry that checks itself proves only its own consistency.
 
 **A monitor must not depend on the resource it monitors.** The alert path for resource exhaustion cannot need the exhausted resource. The alarm for "the box went dark" cannot run on the box.
 
-*My messaging bridge went one-way: outbound perfectly healthy, inbound silently dead after a service restart. Because the healthy half was chatty, everything looked fine for far longer than it should have — and a monitor reporting on the bridge through the bridge could not have told me.*
+*My messaging bridge went one-way: outbound perfectly healthy, inbound silently dead after a service restart. Because the healthy half was chatty, everything looked fine for far longer than it should have - and a monitor reporting on the bridge through the bridge could not have told me.*
 
 An external dead-man's switch, where *absence* of a signal is the alert, is the only construction that survives the failure it exists to report.
 
-**Rank risk by undetectability × blast radius × live exposure.** All three, and the first is the one people drop. A paused job with a terrifying failure mode outranks nothing. A nightly job quietly corrupting what every future decision reads outranks almost everything. *No single incident behind this one — it is the heuristic I use to order the others.*
+**Rank risk by undetectability × blast radius × live exposure.** All three, and the first is the one people drop. A paused job with a terrifying failure mode outranks nothing. A nightly job quietly corrupting what every future decision reads outranks almost everything. *No single incident behind this one - it is the heuristic I use to order the others.*
 
 ---
 
@@ -112,15 +112,15 @@ An external dead-man's switch, where *absence* of a signal is the alert, is the 
 
 **Always-loaded context carries the minimum.** Anything re-sent every turn should be what the agent needs to know *now*, never what happened. The *why* belongs in a retrieved journal.
 
-*An audit of my always-loaded memory file found roughly 85% of it was narrow, procedural or duplicated from elsewhere — paid for on every call of every conversation and every scheduled job, forever. This is a cost control before it is anything else.*
+*An audit of my always-loaded memory file found roughly 85% of it was narrow, procedural or duplicated from elsewhere - paid for on every call of every conversation and every scheduled job, forever. This is a cost control before it is anything else.*
 
-**An agent editing its own knowledge is fine. An agent editing its own constraints is not.** Self-learning is a feature; distilling what it learned about debugging into its debugging notes is the loop working. Editing the skill that governs how it verifies claims, or when it must stop and ask you, is different in kind — even when every individual edit is accurate and well-meant. Knowledge artifacts stay open; constraint artifacts are held for review. Write the list down, or it does not exist.
+**An agent editing its own knowledge is fine. An agent editing its own constraints is not.** Self-learning is a feature; distilling what it learned about debugging into its debugging notes is the loop working. Editing the skill that governs how it verifies claims, or when it must stop and ask you, is different in kind - even when every individual edit is accurate and well-meant. Knowledge artifacts stay open; constraint artifacts are held for review. Write the list down, or it does not exist.
 
-**Judgement must not mutate durable state without a deterministic check in between.** Where a model decides what is true and writes it somewhere permanent, put a mechanical gate between the deciding and the writing. Every candidate carries a pointer to its source — session, message, verbatim span — and the gate verifies the pointer resolves and the span is present. Unverifiable provenance holds.
+**Judgement must not mutate durable state without a deterministic check in between.** Where a model decides what is true and writes it somewhere permanent, put a mechanical gate between the deciding and the writing. Every candidate carries a pointer to its source - session, message, verbatim span - and the gate verifies the pointer resolves and the span is present. Unverifiable provenance holds.
 
 *A record with an unverifiable pointer is worse than no record: it looks like an audit trail while being self-attestation.*
 
-**Things saved in the moment are never revisited.** Memory entries, authenticated sessions, scheduled jobs — all accumulate, none decay.
+**Things saved in the moment are never revisited.** Memory entries, authenticated sessions, scheduled jobs - all accumulate, none decay.
 
 *My oversized memory file and my two forgotten logged-in sessions turned out to be the same problem wearing different clothes: something saved once, useful that day, and never looked at again. Add a housekeeping pass that flags what has gone unused, or the pile only grows.*
 
@@ -132,15 +132,15 @@ An external dead-man's switch, where *absence* of a signal is the alert, is the 
 
 **Secrets and backup are in direct tension. Resolve it before you build the backup.** Either a real secret store with one bootstrap token, or a hardened config file plus a scanner that *refuses the push on a hit*.
 
-**Never trust a display layer when auditing for leaks.** Scan raw bytes. Interfaces hide, truncate and reformat exactly the things you are looking for — and a check that asks whether something *exists* rather than what it *contains* is the same mistake at a different altitude.
+**Never trust a display layer when auditing for leaks.** Scan raw bytes. Interfaces hide, truncate and reformat exactly the things you are looking for - and a check that asks whether something *exists* rather than what it *contains* is the same mistake at a different altitude.
 
 **Know what is not backed up, and make it an explicit decision.**
 
-*My entire test suite — including the isolation guard protecting production data — turned out never to have been git-tracked at all. It existed only on the machine it was testing. Exclusions that emerge from a default-deny allowlist are accidents that look like policy.*
+*My entire test suite - including the isolation guard protecting production data - turned out never to have been git-tracked at all. It existed only on the machine it was testing. Exclusions that emerge from a default-deny allowlist are accidents that look like policy.*
 
 And a backup you have never restored from is a hypothesis.
 
-**Frequency is where the money goes.** Not model choice — cadence.
+**Frequency is where the money goes.** Not model choice - cadence.
 
 *Two jobs accounted for two thirds of all my scheduled spend. One polled every fifteen minutes against something that changes fortnightly; the other every five minutes against something that changes every couple of days. Both worked perfectly the entire time. Nobody audits the schedule of a job that works.*
 
@@ -148,12 +148,12 @@ For every scheduled job, write down how often the thing it watches actually chan
 
 **A fork drifts, and drift is silent.** The day you diverge you stop receiving upstream's fixes, including security and resource-leak fixes you would never think to look for. Budget a periodic pass: fetch, triage the fix-class commits, cherry-pick under review, run the suite each time.
 
-**Mergeable is not safe.** A conflict-free commit can still narrow a security control. Score merge difficulty and risk on separate axes and never collapse them into one label — a clean cherry-pick that quietly weakens a guard is the one you take without looking.
+**Mergeable is not safe.** A conflict-free commit can still narrow a security control. Score merge difficulty and risk on separate axes and never collapse them into one label - a clean cherry-pick that quietly weakens a guard is the one you take without looking.
 
 **When you fix a bug class, sweep for the other instances.**
 
-*Two of my worst bugs were the same mistake in different files — a fix verified against a convenient stand-in rather than the real runtime path. I found the second only because I went looking after the first. Sweeping is cheap; rediscovering it in production is not.*
+*Two of my worst bugs were the same mistake in different files - a fix verified against a convenient stand-in rather than the real runtime path. I found the second only because I went looking after the first. Sweeping is cheap; rediscovering it in production is not.*
 
 ---
 
-*If you add to these, add laws — a failure shape that generalises past its own incident, with the incident attached. Work practices belong in a skill.*
+*If you add to these, add laws - a failure shape that generalises past its own incident, with the incident attached. Work practices belong in a skill.*

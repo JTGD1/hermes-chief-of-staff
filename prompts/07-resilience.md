@@ -2,7 +2,7 @@
 
 Builds the two things that turn a demo into something you can depend on: a RED-only deterministic health monitor with an external dead-man's-switch, and a daily backup that proves it landed off the machine.
 
-**🤖 DELEGATE — build after the core is stable.** 👤 You create the uptime endpoint and the private remote first, and hand them over as config.
+**🤖 DELEGATE - build after the core is stable.** 👤 You create the uptime endpoint and the private remote first, and hand them over as config.
 
 ---
 
@@ -10,7 +10,7 @@ Builds the two things that turn a demo into something you can depend on: a RED-o
 Build me two things, and report each as BUILT-not-LIVE until it has actually run on its
 own once.
 
-(1) A deterministic health monitor — NO LLM in the health decision — on a ~15-minute
+(1) A deterministic health monitor - NO LLM in the health decision - on a ~15-minute
 schedule that reports RED only: gateway actually responds (not just "process alive"),
 inbound message round-trip works, each auth token is valid via a live test call, last
 backup < 24h old, disk free above a floor, and open-file-descriptor headroom above a
