@@ -18,7 +18,7 @@ This is the split for my own system, which has been running for about six weeks.
 | Per-job tool scoping | **Live for agent-driven jobs, and not in the path for browser automation**, which runs as direct scripted browser control with no toolset consulted. See [control integrity §4](docs/17-control-integrity.md) |
 | Memory provenance gate | **Live.** Four candidates through it, one held. Small sample |
 | Control registry, authorisation provenance | **Partial.** Registry live, citation-binding still being hardened |
-| Per-job recipient maps | **Partial.** The weakness in [doc 17 §3](docs/17-control-integrity.md) is a real gap here, not a hypothetical |
+| Per-job recipient maps | **Live.** A per-recipient job-scope map refuses any calling job outside the allowed set, verified with a real refusal rather than a config assertion. The health monitor does not yet watch that map for drift, so it is a verified control and an unmonitored one |
 | Retrieval and miss logging | **Not built.** Prescribed in [doc 06](docs/06-memory.md), and [doc 07](docs/07-seeding.md)'s first verification test assumes it |
 | Browser automation, offload to a second machine | **Experimental** |
 | [16 — starter pack](docs/16-starter-pack.md) | **Mixed.** Some live, some built and idle, some genuinely just a pattern |
@@ -46,6 +46,8 @@ Then it stopped. It used a real browser, built the cart on the retailer's live s
 ![An agent message reading: I've built and verified the cart but stopped short of checkout — that needs your payment details and explicit sign-off per standing policy. Cart is live at (retailer and delivery ZIP redacted). Say go and I'll consider it confirmed for you to complete, or let me know if you want any last changes first.](assets/approval-gate-holding.png)
 
 There is no stored card anywhere on the machine, but a retailer's site held a live authenticated session with about a year left to run, and **a logged-in session is a purchase capability.** Nothing structural stopped a one-click checkout.
+
+That moment predates the order being completed. Once checkout went through a day later, the account gained a fully authenticated session with a stored default card, which is a materially stronger purchase capability than existed when the rule held. The rule is what holds every time checkout is attempted, not only the occasion described here: a stored card raises the stakes of a future lapse, it does not change what stops it.
 
 What stopped it was a rule, loaded every turn, naming this exact case:
 
