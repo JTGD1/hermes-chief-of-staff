@@ -16,7 +16,7 @@ The method is the one I actually used. You keep an AI assistant open in a chat w
 |---|---|
 | **Time** | A weekend to something you can text. Two or three to something you'd trust unattended |
 | **Hardware** | Any Mac you can leave switched on. A second-hand Mac mini is plenty |
-| **Running cost** | About **$50 a week** in model usage once it is built ([where that goes](#what-it-costs-and-how-long-it-takes)) |
+| **Running cost** | About **$50 a week** in model usage once it is built ([where that goes](#cost-effort-to-build)) |
 | **Prerequisites** | [Five things](docs/01-foundation.md#prerequisites), all of which you probably already have |
 
 **[→ Start with document 01](docs/01-foundation.md)**, and follow the *Next* block at the end of each one. Seventeen documents, in order.
@@ -65,6 +65,28 @@ The second inbox item is the agent's own proposal, a backup plan it wrote, sitti
 
 Through the day I message it like a person: it drafts, looks things up, runs jobs on a schedule, and tells me when something is wrong. Anything consequential is either held for approval or structurally unavailable to the job that would do it.
 
+### Knowing what to order, and then not ordering it
+
+I gave it an export of wines I had tried and rated, with no notes, just names and scores. It ran a structured conversation off the back of that: did I prefer this one or that one, what did I notice about the ones I rated highest. **At no point did I have to describe anything in wine vocabulary**, which is why I had never got anywhere with this before. Then:
+
+> Find outrageous value: wines I am highly likely to enjoy, including ones I have never tried but probably would. Must deliver to New York. Prefer first-time-customer or case discounts.
+
+That is a request I could not have written for a search box, because the useful half of it lives in the profile rather than in the words. What came back was a cart of things I would not have found, at prices I would not have got, several of which I now buy repeatedly.
+
+Then it stopped. It used a real browser, built the cart on the retailer's live site, verified every line against the cart rather than its own notes, and would not complete the purchase:
+
+![An agent message reading: I've built and verified the cart but stopped short of checkout — that needs your payment details and explicit sign-off per standing policy. Cart is live at (retailer and delivery ZIP redacted). Say go and I'll consider it confirmed for you to complete, or let me know if you want any last changes first.](assets/approval-gate-holding.png)
+
+There is no stored card anywhere on the machine, but the retailer's site held a live authenticated session, and **a logged-in session is a purchase capability.** Nothing structural stopped a one-click checkout. What stopped it was a standing rule, loaded every turn, naming this exact case. A behavioural control held where no structural one existed, and the audit that followed found four more sites with live transact-capable sessions, two of them dormant and since closed. Written up in [control integrity §4](docs/17-control-integrity.md).
+
+### Bedtime facts, because I ran out
+
+My children ask for a fact every night and they pick the topic. We did space for three months. Then the three-year-old asked for facts about the colour purple, every night, for a month. I was empty inside a week.
+
+So there is a job that texts them to me at 19:30: my phone, which means my watch, which means I can read one off my wrist in a dark room without waking anybody. The older one gets something different in the same message, pitched for a clever nearly-six-year-old, on whatever she currently cares about. The register is set once in the job's prompt rather than negotiated nightly.
+
+It costs almost nothing to run. It is the feature my family notices, and the only one they would object to losing.
+
 **What you end up with, if you build it:**
 
 - An agent running 24/7 on a dedicated machine, reachable by text message from anywhere.
@@ -74,8 +96,6 @@ Through the day I message it like a person: it drafts, looks things up, runs job
 - A resilience layer: health monitoring, backups verified off-machine, and an external alarm for when the box goes dark.
 - A test suite guarding all of it.
 
-[FIELD-NOTES.md](FIELD-NOTES.md) has three more real exchanges, including a screenshot of the approval gate refusing to complete a purchase, plus what is actually live versus only a pattern here, four failures, and what it costs.
-
 ---
 
 ## Why bother, when the chat apps are this good?
@@ -84,7 +104,7 @@ The gap narrowed through 2026. You can do a great deal from a phone app now. Fou
 
 **It already knows things.** There is a memory architecture underneath holding who my family are, what we decided a month ago that I have since forgotten, and the constraints I would otherwise repeat every time. Most of the value in this guide is in [document 06](docs/06-memory.md) and [07](docs/07-seeding.md) for that reason: the architecture, and then actually filling it.
 
-**The store is on hardware I own, and the aggregate never leaves in one piece.** Every call still goes to a model provider and none of this is local inference, so the difference is not where the computing happens. It is where the accumulated store lives. Memory, journal, conversation history, credentials and logged-in sessions all sit on a machine in my flat rather than in a consumer product's account, so each call gets assembled from the slice one job needs: the thing booking a table has no business with anything financial. A consumer assistant with persistent memory holds the lot in one account, indexed together, on someone else's terms. Narrow assembly is a discipline here before it is a mechanism, and the [security section](#security-model-and-its-limits) says where it stops.
+**The store is on hardware I own, and the aggregate never leaves in one piece.** Every call still goes to a model provider and none of this is local inference, so the difference is not where the computing happens. It is where the accumulated store lives. Memory, journal, conversation history, credentials and logged-in sessions all sit on a machine in my flat rather than in a consumer product's account, so each call gets assembled from the slice one job needs: the thing booking a table has no business with anything financial. A consumer assistant with persistent memory holds the lot in one account, indexed together, on someone else's terms. Narrow assembly is a discipline here before it is a mechanism, and the [security section](#security-model-limits) says where it stops.
 
 **No model family owns it.** Everything routes through a provider gateway, so the model is a setting rather than a commitment: a cheap one for the bedtime facts, a strong one for anything that matters, a different vendor entirely the week somebody ships something better. Today's ranking will not be next year's, and open weights may end up mattering more than either. Switching stays cheap because the part holding the accumulated value, the memory and the rules and the journal, is mine and stays put. I am still dependent on somebody's API, so this is optionality inside a market rather than independence, and prompts tuned to one family do not transfer for free.
 
@@ -110,7 +130,7 @@ Apple, Google and the rest will ship a version of this, probably inside a year, 
 |---|---|
 | Curious what one actually does | [What it does](#what-it-actually-does), a real briefing and then what it cost |
 | Ready to build one | [Foundation](docs/01-foundation.md), then follow the **Next** block at the end of each document |
-| Sceptical that any of this is real | [FIELD-NOTES](FIELD-NOTES.md), what is live versus only a pattern, and four failures |
+| Sceptical that any of this is real | [What is live and what is only a pattern](#what-this-repo-is-and-isnt), an honest status table for my own system |
 | An engineer or security reviewer | [LESSONS](LESSONS.md), [testing](docs/11-testing.md), [untrusted input](docs/13-untrusted-input.md), [control integrity](docs/17-control-integrity.md) |
 | Here for the operating principles only | [LESSONS.md](LESSONS.md), which stands alone |
 
@@ -121,6 +141,25 @@ Apple, Google and the rest will ship a version of this, probably inside a year, 
 It is a **pattern guide and set of worked examples**, not a turnkey installer, not maintained software, not an independently audited security system. The implementation is Hermes-specific; most of the operating principles are not.
 
 The operating principles are in [LESSONS.md](LESSONS.md), where every principle carries the incident that produced it.
+
+**What is live in my own system, and what is only a pattern.** Read the guide against this:
+
+| | Status |
+|---|---|
+| Always-on gateway, message routing by sender, second profile | **Live**, continuously |
+| Morning briefing and other scheduled pipelines | **Live**, dozens of jobs on their own schedules |
+| Memory: identity file, working context, tagged vault doubling as decision journal | **Live**, including concept-based retrieval that finds decisions with no keyword overlap |
+| Health monitor, external dead-man's switch, verified off-machine backup | **Live** |
+| Resource-limit fixes on both launch paths, FD watchdog, session recycler | **Live**, recycler shipping disabled by design |
+| Per-job tool scoping | **Live for agent-driven jobs, not in the path for browser automation**, which runs as direct scripted control with no toolset consulted ([control integrity §4](docs/17-control-integrity.md)) |
+| Per-job recipient maps | **Live**, verified with a real refusal and watched for drift |
+| Memory provenance gate | **Live.** Four candidates through it, one held. Small sample |
+| Control registry, authorisation provenance | **Partial.** Registry live, citation-binding still being hardened |
+| Retrieval and miss logging | **Not built.** Prescribed in [doc 06](docs/06-memory.md), and [doc 07](docs/07-seeding.md)'s first verification test assumes it |
+| Browser automation, offload to a second machine | **Experimental** |
+| [16 — starter pack](docs/16-starter-pack.md) | **Mixed.** Some live, some built and idle, some genuinely just a pattern |
+
+Everything in [`skeletons/`](skeletons/) is illustrative: it carries the decisions that matter and leaves environment-specific bodies unimplemented.
 
 > **Last tested:** August 2026 · **Environment:** Mac mini (Apple silicon) · macOS 26 · Hermes Agent 0.20 · BlueBubbles 1.9 · OpenRouter
 >
@@ -218,7 +257,6 @@ Set a **hard spend cap on the API key** before you build anything ([provider set
 **Reference**
 
 - [LESSONS.md](LESSONS.md), the operating principles, each with the incident that produced it
-- [FIELD-NOTES.md](FIELD-NOTES.md), what is live, what is only a pattern, and four failures
 - [`prompts/`](prompts/), nine paste-ready prompts attached to the documents that use them
 - [`skeletons/`](skeletons/), illustrative code for the resilience layer
 
@@ -238,7 +276,7 @@ All you need beside you is an AI assistant in a chat window. I used Claude, in C
 
 ## On authorship, and on AI
 
-This guide describes a system I run and failures I hit personally. I used AI coding agents heavily to build it, test it, argue with it, and edit this material, including having a second agent review the guide and find real errors in it. Some of those are written up in [FIELD-NOTES](FIELD-NOTES.md).
+This guide describes a system I run and failures I hit personally. I used AI coding agents heavily to build it, test it, argue with it, and edit this material, including having a second agent review the guide and find real errors in it.
 
 The claims, the judgment and the recommendations are mine, and so are any errors. [Tell me about them](https://github.com/JTGD1/hermes-chief-of-staff/issues).
 

@@ -1,6 +1,6 @@
 # Operating principles
 
-Everything here cost me something. Each one carries the incident that produced it, in a clause, so you can judge whether it generalises to your setup.
+Each one carries the incident that produced it, in a clause, so you can judge whether it generalises to your setup.
 
 Where a principle is included without an incident, it says so.
 

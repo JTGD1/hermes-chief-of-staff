@@ -153,4 +153,4 @@ specifically the "not currently controlled" list, before any of it is wired in.
 ## Next
 **Run now:** the prompt inline in this document. Ask for the "not currently controlled" list before anything is wired in.
 
-**That is the end of the guide.** The operating principles behind all of it are in [LESSONS.md](../LESSONS.md); what is actually running in my own system, and four documented failures, are in [FIELD-NOTES.md](../FIELD-NOTES.md).
+**That is the end of the guide.** The operating principles behind all of it are in [LESSONS.md](../LESSONS.md).
