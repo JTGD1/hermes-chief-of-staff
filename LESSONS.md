@@ -32,6 +32,12 @@ Prove the acting path with a real positive case. Its strong form, for anything s
 
 So: once, by hand, cross-check every number a monitor emits. Count it yourself. Do the arithmetic separately. State what a false positive would look like and test that case too. And when you correct an instrument, tag the historical series - a trend line spanning two measurement regimes is worse than either half.
 
+**A threshold set for margin against another threshold is calibrated to nothing.** Ask what a number is measuring. If the answer is that it is comfortably larger than some other number in the system, it is not a gate, it is a delay, and both numbers can be wrong together while the second one looks like a decision.
+
+*A stamp verifying a resource ceiling was swept at 24 hours by one mechanism and treated as stale at one hour by another. The proposed fix was to widen the second past the first. Production uptimes were already 56 hours, so the wider number would have reproduced the same failure on a longer fuse. The gate could not name a single thing it defended against, and the right move was to delete it rather than to enlarge it.*
+
+Make a gate name the failure it prevents. A gate that cannot is either measuring the wrong thing or measuring nothing.
+
 **A green check must declare what it does not cover.**
 
 *My test suite was green for months while writing fabricated data into a production log, because the isolation fixture only redirected the paths it had been told about. Nothing was failing. Nothing could have told me.*
