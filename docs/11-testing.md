@@ -66,6 +66,12 @@ Construct a genuine positive case. A real process at a real resource ceiling. A 
 
 **RED/GREEN, not just GREEN.** Before accepting a fix, see the test fail against the old code. A test written after a fix, which passes immediately, has not been shown to detect anything.
 
+**Check that your assertion helper actually raises.** Shared test helpers accumulate in any suite an agent writes - `check(condition, message)` and its relatives. If one reports a failure without raising, every test calling it is green permanently, and nothing about the suite output says so: the total looks healthy, each test reads correctly, and the individual assertions are all true statements about a system nobody verified.
+
+*Twenty of twenty-two tests in one file here called a helper that never raised.*
+
+The test is one line per helper, not per test: break the thing on purpose and confirm something goes red. And when quoting a suite as evidence, **count assertions rather than tests** - a suite total counts what ran, not what was checked.
+
 ---
 
 ## 3. Positive controls

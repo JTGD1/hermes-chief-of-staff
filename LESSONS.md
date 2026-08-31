@@ -8,15 +8,13 @@ Where a principle is included without an incident, it says so.
 
 ## 1. Verification
 
-**Verify, don't assert.** Demand evidence, not confidence. "It should work" is how silent failures survive, and a capable agent will occasionally do the wrong thing with complete conviction. The review only catches it if you ask for the artifact rather than the summary.
-
 **A proposal needs the same bar as a fix.** It is natural to scrutinise what an agent *did* and wave through what it *suggests*.
 
 *Twice in one week I told my agent that a diagnostic command behaved a certain way. Both times I was wrong. The agent settled it by running an experiment on a disposable job.*
 
 **Test the mechanism, not a proxy for it.** A test that asserts on an intermediate artifact - a regex matching a string, a config value, a docstring's claim - proves nothing about the runtime path, even when green.
 
-*A file-descriptor watchdog was tested against mocked command output shaped the way its parser expected. The parser was wrong. The tests passed for as long as the bug existed.*
+*A file-descriptor watchdog was tested against mocked command output shaped the way its parser expected. The parser was wrong. The tests passed for as long as the bug existed. The second-worst bug here was the same mistake in a different file, found only because I went looking after the first - so when this one bites, sweep for the other instances rather than fixing the one you found.*
 
 Name the actual path first - which process, which shell invocation, which real file - then confirm the test exercises **that**. If it cannot, say so rather than letting a proxy stand in unremarked.
 
@@ -37,6 +35,10 @@ So: once, by hand, cross-check every number a monitor emits. Count it yourself. 
 *A stamp verifying a resource ceiling was swept at 24 hours by one mechanism and treated as stale at one hour by another. The proposed fix was to widen the second past the first. Production uptimes were already 56 hours, so the wider number would have reproduced the same failure on a longer fuse. The gate could not name a single thing it defended against, and the right move was to delete it rather than to enlarge it.*
 
 Make a gate name the failure it prevents. A gate that cannot is either measuring the wrong thing or measuring nothing.
+
+**A suite total counts tests, not assertions.** A shared helper that reports a failure without raising turns every test using it into a green light that cannot go red, and the total hides it perfectly.
+
+*Twenty of twenty-two tests in one file called a helper that never raised. They had been green since the day they were written and were incapable of any other result. The number worth quoting is how many tests go red when you deliberately break what they cover.*
 
 **A green check must declare what it does not cover.**
 
@@ -134,8 +136,6 @@ An external dead-man's switch, where *absence* of a signal is the alert, is the 
 
 ## 6. Exposure, cost and drift
 
-**Secrets never touch the agent.** Keys, passwords and card numbers go into a secret store or config by hand, in a shell. Anything pasted into a chat lands in context, in the provider's logs, and in your session history. *Included without an incident.*
-
 **Secrets and backup are in direct tension. Resolve it before you build the backup.** Either a real secret store with one bootstrap token, or a hardened config file plus a scanner that *refuses the push on a hit*.
 
 **Never trust a display layer when auditing for leaks.** Scan raw bytes. Interfaces hide, truncate and reformat exactly the things you are looking for - and a check that asks whether something *exists* rather than what it *contains* is the same mistake at a different altitude.
@@ -155,10 +155,6 @@ For every scheduled job, write down how often the thing it watches actually chan
 **A fork drifts, and drift is silent.** The day you diverge you stop receiving upstream's fixes, including security and resource-leak fixes you would never think to look for. Budget a periodic pass: fetch, triage the fix-class commits, cherry-pick under review, run the suite each time.
 
 **Mergeable is not safe.** A conflict-free commit can still narrow a security control. Score merge difficulty and risk on separate axes and never collapse them into one label - a clean cherry-pick that quietly weakens a guard is the one you take without looking.
-
-**When you fix a bug class, sweep for the other instances.**
-
-*Two of my worst bugs were the same mistake in different files - a fix verified against a convenient stand-in rather than the real runtime path. I found the second only because I went looking after the first. Sweeping is cheap; rediscovering it in production is not.*
 
 ---
 
